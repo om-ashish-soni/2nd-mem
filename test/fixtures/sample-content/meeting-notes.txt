@@ -1,0 +1,18 @@
+# Team Standup Meeting
+
+## Attendees
+- Sarah (PM)
+- Mike (Engineering)
+- Lisa (Design)
+- John (QA)
+
+## Discussion
+- Sprint planning for Q2 features
+- Performance optimization completed
+- User feedback on mobile app
+- Next: A/B testing for onboarding flow
+
+## Action Items
+- Mike: Deploy performance fixes
+- Lisa: Update wireframes
+- John: Write test cases for new features
