@@ -1,10 +1,25 @@
 [model]
-provider = "openai"
+provider = 'openai'
+
+[copilot]
+token = 'ghp_test123'
 
 [openai]
-api_key = ""
-model = "gpt-4o"
+api_key = 'sk-new456'
+model = 'gpt-4o'
+
+[anthropic]
+api_key = 'sk-ant-test123'
+model = 'claude-sonnet-4-20250514'
+
+[groq]
+api_key = 'gsk_test123'
+model = 'llama-3.3-70b-versatile'
 
 [knowledge]
-path = "~/.secondmem/knowledge"
+path = '.secondmem/knowledge'
 max_file_lines = 1116
+auto_rebalance = false
+
+[git]
+auto_commit = false

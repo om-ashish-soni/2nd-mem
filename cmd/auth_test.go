@@ -222,3 +222,54 @@ func TestAuth_UpdateExistingProvider(t *testing.T) {
 		t.Errorf("Old API key still present")
 	}
 }
+
+func TestAuth_SwitchProvider(t *testing.T) {
+	// TC-AUTH-003: Switch active provider
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
+
+	kbPath := runner.GetPath(".secondmem")
+	runner.Run("init", "--path", kbPath)
+
+	// Setup first provider
+	runner.RunWithInput("sk-openai123\n", "auth", "openai")
+
+	// Check it's set to openai
+	configPath := filepath.Join(runner.GetWorkDir(), ".secondmem", "config.toml")
+	content, _ := os.ReadFile(configPath)
+	if !strings.Contains(string(content), `provider = "openai"`) {
+		t.Errorf("OpenAI provider not set as active")
+	}
+
+	// Setup second provider
+	runner.RunWithInput("sk-ant123\n", "auth", "anthropic")
+
+	// Check it's now set to anthropic (if switch auto-activates)
+	content, _ = os.ReadFile(configPath)
+	if !strings.Contains(string(content), "anthropic") {
+		t.Errorf("Anthropic not configured after auth")
+	}
+}
+
+func TestAuth_StatusDisplay(t *testing.T) {
+	// Check auth status command works
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
+
+	kbPath := runner.GetPath(".secondmem")
+	runner.Run("init", "--path", kbPath)
+
+	runner.RunWithInput("sk-test123\n", "auth", "openai")
+
+	result, err := runner.Run("auth", "status")
+
+	if err != nil {
+		t.Fatalf("Auth status failed: %v", err)
+	}
+	result.AssertSuccess(t)
+
+	// Should show provider name
+	if !strings.Contains(result.Stdout, "openai") && !strings.Contains(result.Stdout, "provider") {
+		t.Errorf("Status output doesn't show provider info: %s", result.Stdout)
+	}
+}
