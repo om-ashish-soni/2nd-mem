@@ -1,0 +1,123 @@
+/*
+Copyright © 2026 NAME HERE <EMAIL ADDRESS>
+*/
+package cmd
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/spf13/cobra"
+)
+
+// initCmd represents the init command
+var initCmd = &cobra.Command{
+	Use:   "init",
+	Short: "Initialize the secondmem knowledge base",
+	Long: `Initialize the secondmem knowledge base by creating the necessary directory structure
+and configuration files at ~/.secondmem/ (or custom path).
+
+This creates:
+- ~/.secondmem/skill.md (agent constitution)
+- ~/.secondmem/config.toml (provider configuration)
+- ~/.secondmem/knowledge/ (knowledge base root)
+- ~/.secondmem/knowledge/hierarchy.md (root table of contents)
+- ~/.secondmem/logs/ (operation logs)`,
+	Run: func(cmd *cobra.Command, args []string) {
+		path, _ := cmd.Flags().GetString("path")
+		if path == "" {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				fmt.Printf("Error getting home directory: %v\n", err)
+				os.Exit(1)
+			}
+			path = filepath.Join(home, ".secondmem")
+		}
+
+		// Check if directory already exists
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			fmt.Printf("Error: %s already exists\n", path)
+			os.Exit(1)
+		}
+
+		// Create directories
+		dirs := []string{path, filepath.Join(path, "knowledge"), filepath.Join(path, "logs")}
+		for _, dir := range dirs {
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				fmt.Printf("Error creating directory %s: %v\n", dir, err)
+				os.Exit(1)
+			}
+		}
+
+		// Copy skill.md
+		skillSrc := "skill.md"
+		skillDst := filepath.Join(path, "skill.md")
+		if err := copyFile(skillSrc, skillDst); err != nil {
+			fmt.Printf("Error copying skill.md: %v\n", err)
+			os.Exit(1)
+		}
+
+		// Create config.toml
+		configContent := `[model]
+provider = "openai"
+
+[openai]
+api_key = ""
+model = "gpt-4o"
+
+[knowledge]
+path = "~/.secondmem/knowledge"
+max_file_lines = 1116
+`
+		configPath := filepath.Join(path, "config.toml")
+		if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
+			fmt.Printf("Error creating config.toml: %v\n", err)
+			os.Exit(1)
+		}
+
+		// Create root hierarchy.md
+		hierarchyContent := `# secondmem Knowledge Base
+
+## Summary
+Total topics: 0
+Total files: 0
+Last ingested: Never
+Last rebalanced: Never
+
+## Topic Directories
+
+## Recent Ingests
+
+## Last Updated
+2026-04-04
+`
+		hierarchyPath := filepath.Join(path, "knowledge", "hierarchy.md")
+		if err := os.WriteFile(hierarchyPath, []byte(hierarchyContent), 0644); err != nil {
+			fmt.Printf("Error creating hierarchy.md: %v\n", err)
+			os.Exit(1)
+		}
+
+		fmt.Printf("Initialized secondmem at %s\n", path)
+	},
+}
+
+func copyFile(src, dst string) error {
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(dst, data, 0644)
+}
+
+func init() {
+	rootCmd.AddCommand(initCmd)
+
+	// Here you will define your flags and configuration settings.
+
+	initCmd.Flags().String("path", "", "Custom path for secondmem directory (default: ~/.secondmem)")
+
+	// Cobra supports local flags which will only run when this command
+	// is called directly, e.g.:
+	// initCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+}
