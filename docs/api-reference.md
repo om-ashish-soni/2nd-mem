@@ -39,7 +39,7 @@ Creates the directory structure and configuration files required for secondmem o
 ### Options
 ```bash
 -h, --help          help for init
-      --path string   Custom path for secondmem directory (default "~/.secondmem")
+      --path string   Custom path for secondmem directory (default "~/.secondmem", or "%USERPROFILE%\.secondmem" on Windows)
 ```
 
 ### Examples
@@ -53,16 +53,13 @@ secondmem init --path ./my-knowledge-base
 
 ### Output
 ```
-Initializing secondmem knowledge base at /home/user/.secondmem/
-Created: /home/user/.secondmem/skill.md
-Created: /home/user/.secondmem/config.toml
-Created: /home/user/.secondmem/knowledge/hierarchy.md
-Created: /home/user/.secondmem/logs/
-Knowledge base initialized successfully!
+Initialized secondmem at ~/.secondmem
 ```
 
+> **Note:** On Windows, paths will show `C:\Users\<username>\.secondmem`. On Linux/macOS, the path will be `/home/user/.secondmem` or `~/.secondmem`.
+
 ### Files Created
-- `~/.secondmem/skill.md` - Agent constitution defining behavior rules
+- `~/.secondmem/skill.md` - Agent constitution defining behavior rules (on Windows: `C:\Users\<username>\.secondmem\skill.md`)
 - `~/.secondmem/config.toml` - Configuration file with provider settings
 - `~/.secondmem/knowledge/hierarchy.md` - Root table of contents
 - `~/.secondmem/logs/` - Directory for operation logs
@@ -120,14 +117,14 @@ for file in *.txt; do secondmem ingest "$file"; done
 
 ### Output Format
 ```
-Reading constitution from ~/.secondmem/skill.md
 Classified content as: startups
 Created: ~/.secondmem/knowledge/startups/pmf-frameworks.md
 Updated: ~/.secondmem/knowledge/startups/hierarchy.md
 Updated: ~/.secondmem/knowledge/hierarchy.md
 Rebalance completed
-Ingest logged to ~/.secondmem/logs/ingest.log
 ```
+
+> **Note:** On Windows, paths will use backslash separators (e.g., `C:\Users\<you>\.secondmem\knowledge\startups\pmf-frameworks.md`).
 
 ## 💬 secondmem ask
 

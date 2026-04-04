@@ -44,12 +44,35 @@ Use these examples to learn:
 
 ## 🔄 Try the Full Workflow
 
+**Linux/macOS:**
 ```bash
 # 1. Ingest all examples
 for file in examples/*.txt; do
   echo "Ingesting $file..."
   secondmem ingest "$file"
 done
+
+# 2. Explore the structure
+secondmem tree
+secondmem stats
+
+# 3. Ask comprehensive questions
+secondmem ask "What business insights do I have?"
+secondmem ask "What do I know about AI and ML?"
+secondmem ask "Any advice on building products?"
+
+# 4. See cross-references emerge
+secondmem rebalance
+secondmem tree --depth 2
+```
+
+**Windows (PowerShell):**
+```powershell
+# 1. Ingest all examples
+Get-ChildItem examples\*.txt | ForEach-Object {
+  Write-Host "Ingesting $($_.Name)..."
+  secondmem ingest $_.FullName
+}
 
 # 2. Explore the structure
 secondmem tree
@@ -78,6 +101,7 @@ When creating sample content for testing:
 
 To remove example content:
 
+**Linux/macOS:**
 ```bash
 # Remove all knowledge
 rm -rf ~/.secondmem/knowledge/*
@@ -87,6 +111,19 @@ secondmem init
 
 # Or selective removal (advanced)
 find ~/.secondmem/knowledge/ -name "*sample*" -delete
+secondmem rebalance
+```
+
+**Windows (PowerShell):**
+```powershell
+# Remove all knowledge
+Remove-Item "$env:USERPROFILE\.secondmem\knowledge\*" -Recurse
+
+# Reinitialize
+secondmem init
+
+# Or selective removal (advanced)
+Get-ChildItem -Recurse "$env:USERPROFILE\.secondmem\knowledge" -Filter "*sample*" | Remove-Item
 secondmem rebalance
 ```
 
