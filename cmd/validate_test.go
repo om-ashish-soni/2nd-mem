@@ -11,10 +11,11 @@ import (
 
 func TestValidate_ValidKnowledgeBase(t *testing.T) {
 	// TC-VALIDATE-001: Valid knowledge base
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	result, err := runner.Run("validate")
 
@@ -31,10 +32,11 @@ func TestValidate_ValidKnowledgeBase(t *testing.T) {
 
 func TestValidate_MissingHierarchy(t *testing.T) {
 	// TC-VALIDATE-002: Detect missing hierarchy.md
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	// Remove hierarchy.md from subdirectory
 	kbDir := filepath.Join(runner.GetPath(".secondmem"), "knowledge")

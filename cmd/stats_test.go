@@ -9,10 +9,11 @@ import (
 
 func TestStats_WithContent(t *testing.T) {
 	// TC-STATS-001: Statistics reporting
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 	runner.Run("ingest", "Some content")
 	runner.Run("ingest", "More content")
 
@@ -34,7 +35,8 @@ func TestStats_WithContent(t *testing.T) {
 
 func TestStats_EmptyKnowledgeBase(t *testing.T) {
 	// TC-STATS-002: Stats for empty knowledge base
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
 

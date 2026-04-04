@@ -11,11 +11,12 @@ import (
 
 func TestIngest_PlainTextFile(t *testing.T) {
 	// TC-INGEST-001: Ingest plain text file
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	// Setup
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	// Create test file
 	testFile := runner.GetPath("sample.txt")
@@ -44,10 +45,11 @@ func TestIngest_PlainTextFile(t *testing.T) {
 
 func TestIngest_DirectString(t *testing.T) {
 	// TC-INGEST-002: Ingest direct string
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	result, err := runner.Run("ingest", "Airbnb found PMF by focusing on design")
 
@@ -74,10 +76,11 @@ func TestIngest_DirectString(t *testing.T) {
 
 func TestIngest_DuplicateContent(t *testing.T) {
 	// TC-INGEST-003: Duplicate content detection
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	// Ingest first time
 	runner.Run("ingest", "This is duplicate content")
@@ -98,7 +101,8 @@ func TestIngest_DuplicateContent(t *testing.T) {
 
 func TestIngest_InvalidFile(t *testing.T) {
 	// TC-INGEST-005: Invalid file handling
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
 
@@ -114,10 +118,11 @@ func TestIngest_InvalidFile(t *testing.T) {
 
 func TestIngest_EmptyFile(t *testing.T) {
 	// TC-INGEST-006: Empty file handling
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	// Create empty file
 	emptyFile := runner.GetPath("empty.txt")
@@ -139,10 +144,11 @@ func TestIngest_EmptyFile(t *testing.T) {
 
 func TestIngest_TopicClassification(t *testing.T) {
 	// TC-INGEST-008: Topic classification accuracy
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	// Ingest AI/ML content
 	runner.Run("ingest", "Deep learning neural networks are revolutionizing computer vision")

@@ -9,11 +9,12 @@ import (
 
 func TestAsk_BasicQuery(t *testing.T) {
 	// TC-ASK-001: Basic query
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	// Setup with content
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 	runner.Run("ingest", "Product-market fit is when customers love your product")
 
 	result, err := runner.Run("ask", "What do I know about product-market fit?")
@@ -31,10 +32,11 @@ func TestAsk_BasicQuery(t *testing.T) {
 
 func TestAsk_NoMatchingKnowledge(t *testing.T) {
 	// TC-ASK-003: Query with no matching knowledge
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	result, err := runner.Run("ask", "What about quantum computing?")
 
@@ -52,7 +54,8 @@ func TestAsk_NoMatchingKnowledge(t *testing.T) {
 
 func TestAsk_EmptyQuery(t *testing.T) {
 	// TC-ASK-005: Empty query handling
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
 

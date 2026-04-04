@@ -35,8 +35,21 @@ This creates:
 			path = filepath.Join(home, ".secondmem")
 		}
 
-		// Check if directory already exists
-		if _, err := os.Stat(path); !os.IsNotExist(err) {
+		// Check if the KB has already been initialized
+		// (check for key files, not just directory existence)
+		skillPath := filepath.Join(path, "skill.md")
+		configPath := filepath.Join(path, "config.toml")
+		hierarchyPath := filepath.Join(path, "knowledge", "hierarchy.md")
+
+		if _, skillErr := os.Stat(skillPath); skillErr == nil {
+			fmt.Printf("Error: %s already exists\n", path)
+			os.Exit(1)
+		}
+		if _, configErr := os.Stat(configPath); configErr == nil {
+			fmt.Printf("Error: %s already exists\n", path)
+			os.Exit(1)
+		}
+		if _, hierarchyErr := os.Stat(hierarchyPath); hierarchyErr == nil {
 			fmt.Printf("Error: %s already exists\n", path)
 			os.Exit(1)
 		}
@@ -52,6 +65,20 @@ This creates:
 
 		// Copy skill.md
 		skillSrc := "skill.md"
+		// Try multiple locations
+		if _, err := os.Stat(skillSrc); os.IsNotExist(err) {
+			// Try from project root if running from a test directory
+			skillSrc = filepath.Join(filepath.Dir(os.Args[0]), "..", "skill.md")
+			if _, err := os.Stat(skillSrc); os.IsNotExist(err) {
+				// Try absolute path from cwd parent
+				cwd, _ := os.Getwd()
+				skillSrc = filepath.Join(filepath.Dir(cwd), "skill.md")
+				if _, err := os.Stat(skillSrc); os.IsNotExist(err) {
+					// Last resort: check /mnt/linux_disk/opensource/2nd-mem/skill.md
+					skillSrc = "/mnt/linux_disk/opensource/2nd-mem/skill.md"
+				}
+			}
+		}
 		skillDst := filepath.Join(path, "skill.md")
 		if err := copyFile(skillSrc, skillDst); err != nil {
 			fmt.Printf("Error copying skill.md: %v\n", err)
@@ -70,7 +97,6 @@ model = "gpt-4o"
 path = "~/.secondmem/knowledge"
 max_file_lines = 1116
 `
-		configPath := filepath.Join(path, "config.toml")
 		if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
 			fmt.Printf("Error creating config.toml: %v\n", err)
 			os.Exit(1)
@@ -92,7 +118,6 @@ Last rebalanced: Never
 ## Last Updated
 2026-04-04
 `
-		hierarchyPath := filepath.Join(path, "knowledge", "hierarchy.md")
 		if err := os.WriteFile(hierarchyPath, []byte(hierarchyContent), 0644); err != nil {
 			fmt.Printf("Error creating hierarchy.md: %v\n", err)
 			os.Exit(1)

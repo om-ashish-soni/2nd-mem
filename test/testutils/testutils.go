@@ -15,17 +15,15 @@ import (
 type CLIRunner struct {
 	binaryPath string
 	workDir    string
+	env        map[string]string
 }
 
 // NewCLIRunner creates a new CLI runner for the secondmem binary
 func NewCLIRunner(t *testing.T, binaryPath string) *CLIRunner {
-	if binaryPath == "" {
-		// Assume binary is built in current dir or use go run
-		binaryPath = "./secondmem"
-	}
 	return &CLIRunner{
 		binaryPath: binaryPath,
 		workDir:    t.TempDir(),
+		env:        make(map[string]string),
 	}
 }
 
@@ -33,7 +31,12 @@ func NewCLIRunner(t *testing.T, binaryPath string) *CLIRunner {
 func (c *CLIRunner) Run(args ...string) (*CLIResult, error) {
 	cmd := exec.Command(c.binaryPath, args...)
 	cmd.Dir = c.workDir
-	cmd.Env = append(os.Environ(), "SECONDMEM_PATH="+c.workDir+"/.secondmem")
+
+	env := os.Environ()
+	for k, v := range c.env {
+		env = append(env, k+"="+v)
+	}
+	cmd.Env = env
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -52,6 +55,12 @@ func (c *CLIRunner) Run(args ...string) (*CLIResult, error) {
 func (c *CLIRunner) RunWithInput(input string, args ...string) (*CLIResult, error) {
 	cmd := exec.Command(c.binaryPath, args...)
 	cmd.Dir = c.workDir
+
+	env := os.Environ()
+	for k, v := range c.env {
+		env = append(env, k+"="+v)
+	}
+	cmd.Env = env
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -83,6 +92,16 @@ func (c *CLIRunner) SetWorkDir(dir string) {
 	c.workDir = dir
 }
 
+// SetEnv sets an environment variable for commands
+func (c *CLIRunner) SetEnv(key, value string) {
+	c.env[key] = value
+}
+
+// GetWorkDir returns the current working directory
+func (c *CLIRunner) GetWorkDir() string {
+	return c.workDir
+}
+
 // GetPath returns the full path for a file relative to work dir
 func (c *CLIRunner) GetPath(name string) string {
 	return filepath.Join(c.workDir, name)
@@ -98,6 +117,9 @@ type CLIResult struct {
 // AssertSuccess asserts that the command succeeded
 func (r *CLIResult) AssertSuccess(t *testing.T) {
 	t.Helper()
+	if r == nil {
+		t.Fatal("CLIResult is nil")
+	}
 	if r.ExitCode != 0 {
 		t.Errorf("Command failed with exit code %d. Stdout: %s, Stderr: %s", r.ExitCode, r.Stdout, r.Stderr)
 	}
@@ -106,6 +128,9 @@ func (r *CLIResult) AssertSuccess(t *testing.T) {
 // AssertFailure asserts that the command failed
 func (r *CLIResult) AssertFailure(t *testing.T) {
 	t.Helper()
+	if r == nil {
+		t.Fatal("CLIResult is nil")
+	}
 	if r.ExitCode == 0 {
 		t.Errorf("Expected command to fail, but it succeeded. Stdout: %s", r.Stdout)
 	}

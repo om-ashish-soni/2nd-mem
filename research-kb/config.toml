@@ -1,0 +1,10 @@
+[model]
+provider = "openai"
+
+[openai]
+api_key = ""
+model = "gpt-4o"
+
+[knowledge]
+path = "~/.secondmem/knowledge"
+max_file_lines = 1116

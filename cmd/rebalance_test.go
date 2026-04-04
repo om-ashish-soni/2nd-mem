@@ -10,10 +10,11 @@ import (
 
 func TestRebalance_AfterLargeIngest(t *testing.T) {
 	// TC-REBALANCE-001: Rebalance after large ingest
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 
 	// Ingest large content to trigger split
 	largeContent := strings.Repeat("This is a line of content. ", 2000)
@@ -36,10 +37,11 @@ func TestRebalance_AfterLargeIngest(t *testing.T) {
 
 func TestRebalance_DryRun(t *testing.T) {
 	// TC-REBALANCE-002: Dry-run mode
-	runner := testutils.NewCLIRunner(t, "go run ../../main.go")
+	runner := testutils.NewCLIRunner(t, "/mnt/linux_disk/opensource/2nd-mem/secondmem")
+	runner.SetEnv("HOME", runner.GetWorkDir())
 
 	runner.Run("init")
-	runner.RunWithInput("sk-test\n", "auth", "--provider", "openai")
+	runner.RunWithInput("sk-test\n", "auth", "openai")
 	runner.Run("ingest", "Some content")
 
 	result, err := runner.Run("rebalance", "--dry-run")
