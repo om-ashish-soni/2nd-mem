@@ -1,17 +1,42 @@
 # secondmem — Markdown-Native Agent Memory
 
-> **The first markdown-native, agent-first knowledge database.** No embeddings. No SQL. No cloud. Just `.md` files with a recursive hierarchy that an LLM navigates like a filesystem-native brain.
+> **Turn tweets, PDFs, blogs, and raw text into an agent-ready memory that compounds.**
+>
+> **Your smartest local wiki for the AI era.** No embeddings. No SQL. No cloud. Just `.md` files, meaningful hierarchies, and an agent that keeps everything organized for you.
+
+Inspired by [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595?s=20). Thanks to [Heet Vadiya](https://github.com/heetvadiya) for the support.
+
+![secondmem overview](docs/images/image.png)
 
 ## 🚀 What is secondmem?
 
-secondmem is a CLI tool that transforms how you build and query personal knowledge. Unlike traditional note-taking apps built for humans to read, secondmem creates a **markdown-native knowledge base** that agents read and write autonomously.
+secondmem is a CLI that lets you feed everyday knowledge into one client-side agent using the simplest input format possible: text files.
+
+Copy a tweet into a `.txt` file. Drop in a blog post. Convert a PDF to text. Add a research note. `secondmem` ingests it, understands it, and compiles it into a living markdown wiki on your local system.
+
+Instead of throwing your knowledge into a black-box database, secondmem builds a recursive `hierarchy.md` system that agents can navigate like a filesystem-native brain.
+
+### Brief Intro
+- **Best input workflow**: Give the agent tweets, copied text, PDF extracts, and blogs as plain text files.
+- **One living hierarchy**: A top-level `hierarchy.md` can point to content files or deeper topic directories.
+- **Recursive by design**: If a topic grows, `hierarchy.md` can reference another sub-`hierarchy.md`, and so on.
+- **Meaningful markdown structure**: Every file and directory is named clearly so both humans and agents can understand the system.
+- **Local-first memory**: Your knowledge stays on your machine as real markdown files, not in a hidden SaaS backend.
+
+### How The System Organizes Knowledge
+- **`hierarchy.md` is the map**: It points to either actual content `.md` files or subdirectories.
+- **Directories stay focused**: Each directory can contain its own `hierarchy.md` plus more specific markdown files.
+- **`skill.md` is the operating manual**: The agent reads it constantly to decide how to update, create, split, and rebalance the wiki.
+- **Auto-rebalance keeps things healthy**: The system can create new files, create new directories, move knowledge, and refresh cross-references over time.
+- **Hard size discipline**: Each markdown file is capped at 1116 lines, so large topics naturally split into cleaner structures.
+- **Cross-linking stays alive**: Cross-file and cross-directory references are updated over time as the knowledge base grows.
+- **Hierarchy always stays current**: The root and sub-`hierarchy.md` files are continuously updated with meaningful names and fresh links.
 
 ### Core Philosophy
-- **Agent-first design**: Humans never read the knowledge base directly. Agents maintain and query it.
+- **Agent-first design**: Humans do not need to manually maintain the knowledge base. Agents maintain and query it.
 - **Markdown-native**: Knowledge lives in plain `.md` files, not databases or vector stores.
-- **Self-organizing**: Every ingest triggers automatic rebalancing — files split, merge, and cross-reference themselves.
-- **Portable & git-friendly**: Your knowledge base is just files you can version control and sync.
-
+- **Self-organizing**: Every ingest triggers automatic rebalancing as files split, merge, and cross-reference themselves.
+- **Portable & git-friendly**: Your knowledge base is just files you can version control, inspect, and sync.
 ### Two Modes
 
 | Mode | Command | Purpose |
@@ -279,9 +304,15 @@ All behavior is governed by `skill.md` — the agent reads this before every ope
 
 MIT License - see LICENSE file for details.
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
-Inspired by the insight that personal knowledge management should serve agents first, not humans. Built with Go's philosophy of simple, reliable tools.
+Made by om-ashish-soni.
+
+Inspired in part by [Andrej Karpathy's tweet](https://x.com/karpathy/status/2039805659525644595?s=20).
+
+Thanks to [Heet Vadiya](https://github.com/heetvadiya) for the support.
+
+Thanks to open-code and GitHub Copilot for supporting this CLI.
 
 ---
 
