@@ -24,7 +24,11 @@ type ModelConfig struct {
 }
 
 type CopilotConfig struct {
-	Token string `toml:"token"`
+	Mode           string `toml:"mode"`            // "pat" or "device"
+	GitHubToken    string `toml:"github_token"`    // long-lived PAT (ghp_) or OAuth token (ghu_)
+	SessionToken   string `toml:"session_token"`   // short-lived, filled at runtime (not persisted)
+	SessionExpires string `toml:"session_expires"` // unix timestamp of session expiry (not persisted)
+	Model          string `toml:"model"`           // selected model (gpt-4o, claude-sonnet-4-5, etc.)
 }
 
 type OpenAIConfig struct {
@@ -81,6 +85,9 @@ func LoadConfig(configPath string) (*Config, error) {
 	if cfg.Groq.Model == "" {
 		cfg.Groq.Model = "llama-3.3-70b-versatile"
 	}
+	if cfg.Copilot.Model == "" {
+		cfg.Copilot.Model = "claude-sonnet-4-5"
+	}
 	if cfg.Model.Provider == "" {
 		cfg.Model.Provider = "openai"
 	}
@@ -134,8 +141,11 @@ func ValidateConfig(cfg *Config) []string {
 			warnings = append(warnings, "Groq API key appears invalid (too short)")
 		}
 	case "copilot":
-		if cfg.Copilot.Token == "" {
-			warnings = append(warnings, "Copilot provider selected but token is not set")
+		if cfg.Copilot.GitHubToken == "" {
+			warnings = append(warnings, "Copilot provider selected but GitHub token is not set")
+		}
+		if cfg.Copilot.Mode == "" {
+			warnings = append(warnings, "Copilot mode is not set (should be 'pat' or 'device')")
 		}
 	default:
 		warnings = append(warnings, fmt.Sprintf("Unknown provider: %s", cfg.Model.Provider))

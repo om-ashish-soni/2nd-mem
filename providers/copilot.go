@@ -7,26 +7,76 @@ import (
 	openai "github.com/sashabaranov/go-openai"
 )
 
-// CopilotProvider implements LLMProvider for GitHub Copilot
+// CopilotProvider implements LLMProvider for GitHub Copilot.
+// It uses the CopilotTokenManager to handle session token refresh automatically.
 type CopilotProvider struct {
-	client *openai.Client
-	model  string
+	client       *openai.Client
+	model        string
+	tokenManager *CopilotTokenManager
 }
 
-// NewCopilotProvider creates a new GitHub Copilot provider
-func NewCopilotProvider(token string) *CopilotProvider {
-	config := openai.DefaultConfig(token)
-	config.BaseURL = "https://api.githubcopilot.com"
-	client := openai.NewClientWithConfig(config)
-	return &CopilotProvider{
-		client: client,
-		model:  "gpt-4o",
+// NewCopilotProvider creates a new GitHub Copilot provider.
+// It takes a GitHub token (PAT or OAuth) and manages session token exchange/refresh internally.
+func NewCopilotProvider(githubToken string, model string) (*CopilotProvider, error) {
+	if githubToken == "" {
+		return nil, fmt.Errorf("GitHub token is required for Copilot")
 	}
+	if model == "" {
+		model = "claude-sonnet-4-5"
+	}
+
+	tokenManager := NewCopilotTokenManager(githubToken)
+
+	// Get initial session token
+	sessionToken, err := tokenManager.GetSessionToken()
+	if err != nil {
+		return nil, fmt.Errorf("failed to obtain Copilot session token: %w", err)
+	}
+
+	config := openai.DefaultConfig(sessionToken)
+	config.BaseURL = copilotAPIBaseURL + "/chat/completions"
+	client := openai.NewClientWithConfig(config)
+
+	return &CopilotProvider{
+		client:       client,
+		model:        model,
+		tokenManager: tokenManager,
+	}, nil
 }
 
-// Complete sends a completion request to GitHub Copilot
+// Complete sends a completion request to GitHub Copilot.
+// If the session token has expired, it refreshes automatically.
 func (p *CopilotProvider) Complete(systemPrompt, userPrompt string) (string, error) {
-	resp, err := p.client.CreateChatCompletion(
+	resp, err := p.doCompletion(systemPrompt, userPrompt)
+	if err != nil {
+		// If we get an auth error, try refreshing the token and retry once
+		if isAuthError(err) {
+			refreshErr := p.refreshClient()
+			if refreshErr != nil {
+				return "", fmt.Errorf("Copilot session token refresh failed: %w", refreshErr)
+			}
+			resp2, err2 := p.doCompletion(systemPrompt, userPrompt)
+			if err2 != nil {
+				return "", fmt.Errorf("Copilot API error after retry: %w", err2)
+			}
+			if len(resp2.Choices) == 0 {
+				return "", fmt.Errorf("no response from Copilot after retry")
+			}
+			return resp2.Choices[0].Message.Content, nil
+		}
+		return "", fmt.Errorf("Copilot API error: %w", err)
+	}
+
+	if len(resp.Choices) == 0 {
+		return "", fmt.Errorf("no response from Copilot")
+	}
+
+	return resp.Choices[0].Message.Content, nil
+}
+
+// doCompletion performs the actual chat completion request.
+func (p *CopilotProvider) doCompletion(systemPrompt, userPrompt string) (openai.ChatCompletionResponse, error) {
+	return p.client.CreateChatCompletion(
 		context.Background(),
 		openai.ChatCompletionRequest{
 			Model: p.model,
@@ -42,14 +92,49 @@ func (p *CopilotProvider) Complete(systemPrompt, userPrompt string) (string, err
 			},
 		},
 	)
+}
 
+// refreshClient gets a new session token and updates the client.
+func (p *CopilotProvider) refreshClient() error {
+	sessionToken, err := p.tokenManager.GetSessionToken()
 	if err != nil {
-		return "", fmt.Errorf("Copilot API error: %w", err)
+		return err
 	}
 
-	if len(resp.Choices) == 0 {
-		return "", fmt.Errorf("no response from Copilot")
-	}
+	config := openai.DefaultConfig(sessionToken)
+	config.BaseURL = copilotAPIBaseURL + "/chat/completions"
+	p.client = openai.NewClientWithConfig(config)
+	return nil
+}
 
-	return resp.Choices[0].Message.Content, nil
+// isAuthError checks if the error is likely due to an expired/invalid session token.
+func isAuthError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return containsAny(msg, "401", "403", "unauthorized", "expired", "invalid token", "authentication")
+}
+
+func containsAny(s string, substrs ...string) bool {
+	for _, sub := range substrs {
+		if len(s) >= len(sub) {
+			for i := 0; i <= len(s)-len(sub); i++ {
+				if s[i:i+len(sub)] == sub {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// GetModel returns the current model name.
+func (p *CopilotProvider) GetModel() string {
+	return p.model
+}
+
+// GetTokenManager returns the underlying token manager (for testing/inspection).
+func (p *CopilotProvider) GetTokenManager() *CopilotTokenManager {
+	return p.tokenManager
 }
