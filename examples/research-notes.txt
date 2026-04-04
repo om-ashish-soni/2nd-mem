@@ -1,0 +1,44 @@
+# Deep Learning Fundamentals
+
+Personal research notes on neural network architectures.
+
+## Core Concepts
+
+### Artificial Neural Networks
+- Inspired by biological neurons
+- Layers: Input → Hidden → Output
+- Activation functions: ReLU, Sigmoid, Tanh
+- Backpropagation for training
+
+### Convolutional Neural Networks (CNNs)
+- Excellent for image processing
+- Convolutional layers extract features
+- Pooling layers reduce dimensionality
+- Used in: Image classification, object detection
+
+### Recurrent Neural Networks (RNNs)
+- Handle sequential data
+- Maintain internal state/memory
+- LSTM/GRU variants solve vanishing gradient
+- Applications: Language modeling, time series
+
+### Transformer Architecture
+- Attention mechanism revolutionized NLP
+- Self-attention computes relationships
+- Parallel processing (vs sequential RNNs)
+- Foundation for GPT, BERT, modern LLMs
+
+## Key Insights
+
+1. **Scale matters**: Larger models = better performance (within limits)
+2. **Data quality over quantity**: Clean, diverse datasets crucial
+3. **Architecture evolution**: CNNs → RNNs → Transformers
+4. **Compute intensive**: Training requires significant GPU resources
+
+## Open Questions
+
+- How far can scaling go before diminishing returns?
+- Will new architectures replace transformers?
+- Can we achieve AGI through scaling current approaches?
+
+Source: Personal synthesis from "Deep Learning" (Goodfellow et al.), research papers, and online courses

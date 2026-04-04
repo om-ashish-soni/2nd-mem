@@ -1,7 +1,6 @@
 package agent
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -9,6 +8,14 @@ import (
 
 	"secondmem/config"
 )
+
+// themeResult represents a theme identified during split
+type themeResult struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	StartLine   int    `json:"start_line"`
+	EndLine     int    `json:"end_line"`
+}
 
 // Split splits a large file into a subdirectory by themes
 func Split(filePath string) error {
@@ -22,92 +29,139 @@ func Split(filePath string) error {
 		return err
 	}
 
-	// Read skill.md
-	skillPath := filepath.Join(filepath.Dir(config.GetConfigPath()), "skill.md")
-	skillContent, err := os.ReadFile(skillPath)
-	if err != nil {
-		return fmt.Errorf("failed to read skill.md: %w", err)
-	}
+	skillContext := BuildSystemPrompt("SPLIT")
 
-	// Read the file
 	content, err := os.ReadFile(filePath)
 	if err != nil {
 		return err
 	}
 
-	// LLM: identify 2-4 themes
-	systemPrompt := string(skillContent) + "\n\nYou are in SPLIT mode. Follow Split Rules exactly."
 	userPrompt := fmt.Sprintf(`File content to split:
 %s
 
-Identify 2-4 major themes. Return JSON:
+Identify 2-4 major themes and which lines belong to each theme.
+Return line ranges for each theme. Return JSON:
 {
-  "themes": ["theme1", "theme2"],
-  "descriptions": ["desc1", "desc2"]
+  "themes": [
+    {"name": "theme-name", "description": "what this covers", "start_line": 1, "end_line": 50}
+  ]
 }`, string(content))
 
-	themeJSON, err := llm.Complete(systemPrompt, userPrompt)
+	response, err := llm.Complete(skillContext, userPrompt)
 	if err != nil {
-		return err
+		return fmt.Errorf("theme identification failed: %w", err)
 	}
 
-	var themeResp struct {
-		Themes       []string `json:"themes"`
-		Descriptions []string `json:"descriptions"`
-	}
-	if err := json.Unmarshal([]byte(themeJSON), &themeResp); err != nil {
-		return err
+	type splitResponse struct {
+		Themes []themeResult `json:"themes"`
 	}
 
-	// Create subdirectory
+	splitResult, err := ParseJSON[splitResponse](response)
+	if err != nil {
+		Info("split", "Theme parsing failed, falling back to even split")
+		splitResult = &splitResponse{Themes: fallbackThemes(filePath, content)}
+	}
+
 	dir := filepath.Dir(filePath)
 	baseName := strings.TrimSuffix(filepath.Base(filePath), ".md")
 	subDir := filepath.Join(dir, baseName)
-	os.MkdirAll(subDir, 0755)
+	if err := os.MkdirAll(subDir, 0755); err != nil {
+		return fmt.Errorf("failed to create subdirectory: %w", err)
+	}
 
-	// For each theme, create file with relevant content
-	// Simple: split content evenly for now
 	lines := strings.Split(string(content), "\n")
-	chunkSize := len(lines) / len(themeResp.Themes)
 
-	for i, theme := range themeResp.Themes {
-		start := i * chunkSize
-		end := start + chunkSize
-		if i == len(themeResp.Themes)-1 {
-			end = len(lines)
+	for _, theme := range splitResult.Themes {
+		start := max(0, theme.StartLine-1)
+		end := min(len(lines), theme.EndLine)
+
+		if start >= len(lines) {
+			continue
 		}
 
 		chunkContent := strings.Join(lines[start:end], "\n")
-		themeFile := filepath.Join(subDir, theme+".md")
+		themeFile := filepath.Join(subDir, toKebabCase(theme.Name)+".md")
 
-		formattedContent := fmt.Sprintf("# %s\n\n**Topic:** %s\n\n%s", strings.Title(theme), baseName, chunkContent)
-		os.WriteFile(themeFile, []byte(formattedContent), 0644)
+		formattedContent := fmt.Sprintf(`# %s
+
+**Source:** Split from %s
+**Split Date:** %s
+**Tags:** %s
+
+---
+
+%s
+
+---
+
+## Related
+`, strings.Title(theme.Name), baseName, Now(), theme.Description, chunkContent)
+
+		if err := os.WriteFile(themeFile, []byte(formattedContent), 0644); err != nil {
+			Warn("split", "Failed to write theme file", map[string]string{"file": themeFile, "error": err.Error()})
+			continue
+		}
 	}
 
-	// Create hierarchy.md in subdir
-	hierarchyContent := fmt.Sprintf(`# Hierarchy: %s
+	hierarchyContent := CreateHierarchyTemplate(
+		strings.Title(baseName),
+		fmt.Sprintf("Split from %s.md due to size exceeding %d lines.", baseName, cfg.Knowledge.MaxFileLines),
+	)
 
-## Overview
-Split from %s.md due to size.
-
-## Contents
-
-### Files
-`, strings.Title(baseName), baseName)
-
-	for _, theme := range themeResp.Themes {
-		hierarchyContent += fmt.Sprintf("- [%s.md](%s.md) — %s\n", theme, theme, theme)
+	for _, theme := range splitResult.Themes {
+		themeName := toKebabCase(theme.Name)
+		hierarchyContent += fmt.Sprintf("- [%s.md](%s.md) — %s\n", themeName, themeName, theme.Description)
 	}
 
+	hierarchyContent = strings.Replace(hierarchyContent, "## Files\n", fmt.Sprintf("## Files\n"), 1)
 	hierarchyPath := filepath.Join(subDir, "hierarchy.md")
-	os.WriteFile(hierarchyPath, []byte(hierarchyContent), 0644)
+	if err := os.WriteFile(hierarchyPath, []byte(hierarchyContent), 0644); err != nil {
+		Warn("split", "Failed to write hierarchy", map[string]string{"error": err.Error()})
+	}
 
-	// Update parent hierarchy.md
 	parentHierarchy := filepath.Join(dir, "hierarchy.md")
-	updateDirHierarchy(parentHierarchy, baseName+"/", fmt.Sprintf("Split from %s.md", baseName))
+	if err := AddSubfolderToHierarchy(parentHierarchy, baseName, fmt.Sprintf("Split from %s.md", baseName)); err != nil {
+		Warn("split", "Failed to update parent hierarchy", map[string]string{"error": err.Error()})
+	}
 
-	// Delete original file
-	os.Remove(filePath)
+	if err := UpdateCrossReferences(filePath, subDir, filepath.Dir(dir)); err != nil {
+		Warn("split", "Failed to update cross-references", map[string]string{"error": err.Error()})
+	}
+
+	if err := os.Remove(filePath); err != nil {
+		Warn("split", "Failed to remove original file", map[string]string{"error": err.Error()})
+	}
+
+	LogOperation("rebalance", fmt.Sprintf("SPLIT | source: %s | themes: %d | subdir: %s",
+		filePath, len(splitResult.Themes), subDir))
+
+	Info("split", "Split operation completed", map[string]string{
+		"source": filePath,
+		"themes": fmt.Sprintf("%d", len(splitResult.Themes)),
+	})
 
 	return nil
+}
+
+func fallbackThemes(filePath string, content []byte) []themeResult {
+	lines := strings.Split(string(content), "\n")
+	chunkSize := len(lines) / 2
+	return []themeResult{
+		{Name: "part-one", Description: "First part", StartLine: 1, EndLine: chunkSize},
+		{Name: "part-two", Description: "Second part", StartLine: chunkSize + 1, EndLine: len(lines)},
+	}
+}
+
+func toKebabCase(s string) string {
+	s = strings.ToLower(s)
+	s = strings.ReplaceAll(s, " ", "-")
+	s = strings.ReplaceAll(s, "_", "-")
+	return s
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }

@@ -24,6 +24,11 @@ func getLLMProvider(cfg *config.Config) (providers.LLMProvider, error) {
 			return nil, fmt.Errorf("Anthropic API key not set")
 		}
 		return providers.NewAnthropicProvider(cfg.Anthropic.APIKey, cfg.Anthropic.Model), nil
+	case "copilot":
+		if cfg.Copilot.Token == "" {
+			return nil, fmt.Errorf("GitHub Copilot token not set")
+		}
+		return providers.NewCopilotProvider(cfg.Copilot.Token), nil
 	default:
 		return nil, fmt.Errorf("unsupported provider: %s", cfg.Model.Provider)
 	}

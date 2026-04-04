@@ -1,0 +1,30 @@
+# Product-Market Fit: The Only Thing That Matters
+
+By Marc Andreessen, 2007
+
+The life of any startup can be divided into two parts: before product-market fit (BPMF) and after product-market fit (APMF).
+
+## Before PMF: Confusion and Despair
+
+Before PMF, nothing is more important than getting to PMF. The company is a bad place to be. The customers are not happy. The employees are not happy. The investors are not happy. The founder is not happy.
+
+## After PMF: Focus on Scaling
+
+After PMF, the company is a great place to be. The customers are happy and paying. The employees are happy and productive. The investors are happy and supportive. The founder is happy and confident.
+
+## How to Know You've Found PMF
+
+You know you have PMF when:
+- Customers are buying without being sold
+- Word-of-mouth referrals happen organically
+- Users complain when features are removed
+- The product grows without marketing spend
+
+## The PMF Framework
+
+1. **Find a market that's growing fast**
+2. **Build a product that a few users love**
+3. **Scale by finding more users like those first few**
+4. **Don't try to change the market or the product**
+
+Source: Adapted from Marc Andreessen's blog post "The Only Thing That Matters"

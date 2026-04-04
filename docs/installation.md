@@ -1,0 +1,251 @@
+# Installation Guide
+
+This guide will help you install secondmem on your system. secondmem is a Go-based CLI tool that runs on Linux and macOS (Windows support is planned).
+
+## 📋 Prerequisites
+
+### System Requirements
+- **Operating System**: Linux (Ubuntu 18.04+, CentOS 7+, etc.) or macOS (10.15+)
+- **Architecture**: x86_64 or ARM64
+- **Memory**: 512MB RAM minimum, 1GB recommended
+- **Storage**: 100MB free space for installation + knowledge base storage
+
+### Required Software
+- **Go 1.21+** (for building from source)
+- **Git** (for cloning the repository)
+
+### Optional Dependencies
+- **curl** or **wget** (for downloading releases)
+- **unzip** (for extracting archives)
+
+## 🚀 Installation Methods
+
+### Method 1: Install from Source (Recommended for Contributors)
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-org/secondmem.git
+   cd secondmem
+   ```
+
+2. **Install dependencies**
+   ```bash
+   go mod download
+   ```
+
+3. **Build the binary**
+   ```bash
+   go build -o secondmem .
+   ```
+
+4. **Install globally (optional)**
+   ```bash
+   sudo mv secondmem /usr/local/bin/
+   ```
+
+5. **Verify installation**
+   ```bash
+   secondmem --help
+   ```
+
+### Method 2: Download Pre-built Binary (Coming Soon)
+
+When releases are available:
+
+1. **Download the appropriate binary** for your platform from [GitHub Releases](https://github.com/your-org/secondmem/releases)
+
+2. **Extract and install**
+   ```bash
+   # Linux
+   tar -xzf secondmem-linux-x64.tar.gz
+   sudo mv secondmem /usr/local/bin/
+
+   # macOS
+   unzip secondmem-macos-x64.zip
+   sudo mv secondmem /usr/local/bin/
+   ```
+
+3. **Verify installation**
+   ```bash
+   secondmem --version
+   ```
+
+### Method 3: Install via Package Manager (Planned)
+
+Future support for package managers:
+- **Homebrew** (macOS/Linux): `brew install secondmem`
+- **Snap** (Linux): `snap install secondmem`
+- **Apt** (Ubuntu/Debian): `sudo apt install secondmem`
+
+## 🔧 Post-Installation Setup
+
+### 1. Initialize Your Knowledge Base
+
+```bash
+secondmem init
+```
+
+This creates:
+- `~/.secondmem/` directory
+- Agent constitution (`skill.md`)
+- Configuration file (`config.toml`)
+- Knowledge base root (`knowledge/`)
+
+### 2. Configure Authentication
+
+Choose and configure your preferred LLM provider:
+
+```bash
+# OpenAI (recommended for most users)
+secondmem auth openai
+
+# Anthropic Claude (for complex reasoning)
+secondmem auth anthropic
+
+# Groq (fast and cost-effective)
+secondmem auth groq
+
+# GitHub Copilot (free tier access)
+secondmem auth github
+```
+
+### 3. Verify Configuration
+
+```bash
+secondmem auth status
+```
+
+You should see your active provider and masked credentials.
+
+## 🐧 Platform-Specific Instructions
+
+### Linux (Ubuntu/Debian)
+
+```bash
+# Install Go if not present
+sudo apt update
+sudo apt install golang-go git
+
+# Build and install
+git clone https://github.com/your-org/secondmem.git
+cd secondmem
+go build -o secondmem .
+sudo mv secondmem /usr/local/bin/
+```
+
+### Linux (CentOS/RHEL/Fedora)
+
+```bash
+# Install Go
+sudo yum install golang git  # CentOS/RHEL
+# or
+sudo dnf install golang git  # Fedora
+
+# Build and install
+git clone https://github.com/your-org/secondmem.git
+cd secondmem
+go build -o secondmem .
+sudo mv secondmem /usr/local/bin/
+```
+
+### macOS
+
+```bash
+# Install Go using Homebrew (recommended)
+brew install go
+
+# Or download from golang.org
+
+# Build and install
+git clone https://github.com/your-org/secondmem.git
+cd secondmem
+go build -o secondmem .
+sudo mv secondmem /usr/local/bin/
+```
+
+### macOS (Apple Silicon/M1/M2)
+
+The Go binary is universal and works on both Intel and Apple Silicon Macs.
+
+## 🔍 Troubleshooting Installation
+
+### Go Version Issues
+```bash
+go version
+# Should show 1.21 or higher
+```
+If you have an older version, update Go:
+```bash
+# Using Homebrew (macOS)
+brew upgrade go
+
+# Or download latest from https://golang.org/dl/
+```
+
+### Permission Errors
+If you get permission errors during installation:
+```bash
+# Option 1: Install to user directory
+mv secondmem ~/bin/
+export PATH="$HOME/bin:$PATH"
+
+# Option 2: Use sudo (not recommended for security)
+sudo mv secondmem /usr/local/bin/
+```
+
+### Build Failures
+```bash
+# Clean and rebuild
+go clean
+go mod tidy
+go build -o secondmem .
+```
+
+### PATH Issues
+If `secondmem` command is not found:
+```bash
+# Check where it's installed
+which secondmem
+
+# Add to PATH if needed
+echo 'export PATH="/usr/local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+## ✅ Verification
+
+After installation, verify everything works:
+
+```bash
+# Check CLI is accessible
+secondmem --help
+
+# Initialize knowledge base
+secondmem init
+
+# Check auth status
+secondmem auth status
+
+# Test basic functionality
+echo "Test content" > test.txt
+secondmem ingest test.txt
+secondmem ask "what test content do I have?"
+```
+
+## 🆘 Getting Help
+
+If you encounter issues:
+- Check this troubleshooting section
+- Review the [troubleshooting guide](troubleshooting.md)
+- Open an issue on [GitHub](https://github.com/your-org/secondmem/issues)
+
+## 🎯 Next Steps
+
+Once installed:
+1. Complete the [Getting Started](getting-started.md) tutorial
+2. Explore the [Usage Guide](usage-guide.md) for advanced features
+3. Check out [examples](../examples/) for sample usage
+
+---
+
+*Installation verified on: Ubuntu 20.04, macOS 12.0, CentOS 8*

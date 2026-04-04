@@ -1,6 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -12,16 +9,22 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// askCmd represents the ask command
 var askCmd = &cobra.Command{
 	Use:   "ask [query]",
 	Short: "Query the knowledge base with natural language",
 	Long: `Ask questions about your knowledge base in natural language.
-The agent will navigate the hierarchy and synthesize answers from relevant files.
+The agent navigates the hierarchy, identifies relevant files, and synthesizes answers.
+
+The query flow:
+  1. Read root hierarchy to identify relevant directories
+  2. Read directory hierarchies to identify relevant files
+  3. Read relevant file content
+  4. Synthesize answer from collected knowledge
 
 Examples:
   secondmem ask "what do I know about transformers?"
-  secondmem ask --cite "how does attention work?"`,
+  secondmem ask --cite "how does attention work?"
+  secondmem ask "compare agile vs waterfall"`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {
 			fmt.Println("Error: must provide a query")
@@ -49,6 +52,5 @@ Examples:
 
 func init() {
 	rootCmd.AddCommand(askCmd)
-
 	askCmd.Flags().Bool("cite", false, "Show source files used in the answer")
 }

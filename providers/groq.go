@@ -16,7 +16,7 @@ type GroqProvider struct {
 // NewGroqProvider creates a new Groq provider
 func NewGroqProvider(apiKey, model string) *GroqProvider {
 	config := openai.DefaultConfig(apiKey)
-	config.BaseURL = "https://api.groq.com"
+	config.BaseURL = "https://api.groq.com/openai/v1"
 	client := openai.NewClientWithConfig(config)
 	return &GroqProvider{
 		client: client,

@@ -1,6 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -12,11 +9,22 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// statsCmd represents the stats command
 var statsCmd = &cobra.Command{
 	Use:   "stats",
 	Short: "Show knowledge base statistics",
-	Long:  `Display statistics about the knowledge base: file counts, line counts, topic breakdown.`,
+	Long: `Display statistics about the knowledge base including file counts, line counts,
+and topic breakdown.
+
+Shows:
+  - Total topics (directories)
+  - Total content files
+  - Total lines across all files
+  - Last ingested date
+  - Last rebalanced date
+  - Per-topic file count breakdown
+
+Examples:
+  secondmem stats`,
 	Run: func(cmd *cobra.Command, args []string) {
 		stats, err := agent.Stats()
 		if err != nil {

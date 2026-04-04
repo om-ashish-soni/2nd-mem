@@ -1,0 +1,514 @@
+# Troubleshooting Guide
+
+Common issues and their solutions when using secondmem. If you're stuck, check this guide first.
+
+## 🚨 Quick Diagnosis
+
+Run these commands to check your setup:
+
+```bash
+# Check if secondmem is installed
+which secondmem
+
+# Verify knowledge base exists
+ls -la ~/.secondmem/
+
+# Check authentication status
+secondmem auth status
+
+# Validate knowledge base integrity
+secondmem validate
+
+# See recent activity
+tail ~/.secondmem/logs/ingest.log
+```
+
+## 📦 Installation Issues
+
+### "command not found: secondmem"
+
+**Symptoms:** `secondmem` command not recognized
+
+**Solutions:**
+
+1. **Check PATH**
+   ```bash
+   echo $PATH
+   # Should include /usr/local/bin or ~/bin
+   ```
+
+2. **Reinstall**
+   ```bash
+   # If installed to custom location
+   export PATH="$HOME/bin:$PATH"
+
+   # Or reinstall globally
+   sudo cp /path/to/secondmem /usr/local/bin/
+   ```
+
+3. **Verify binary**
+   ```bash
+   ls -la /usr/local/bin/secondmem
+   # Should show executable permissions (-rwxr-xr-x)
+   ```
+
+### Build Failures
+
+**Symptoms:** `go build` fails during installation
+
+**Solutions:**
+
+1. **Check Go version**
+   ```bash
+   go version  # Should be 1.21+
+   ```
+
+2. **Clean and rebuild**
+   ```bash
+   cd /path/to/secondmem-source
+   go clean
+   go mod tidy
+   go build -o secondmem .
+   ```
+
+3. **Check dependencies**
+   ```bash
+   go mod download
+   ```
+
+### Permission Denied
+
+**Symptoms:** "Permission denied" during installation
+
+**Solution:**
+```bash
+# Install to user directory instead
+mkdir -p ~/bin
+cp secondmem ~/bin/
+export PATH="$HOME/bin:$PATH"
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+```
+
+## 🔑 Authentication Problems
+
+### "API key invalid" or "Authentication failed"
+
+**Symptoms:** Ingest or query commands fail with auth errors
+
+**Solutions:**
+
+1. **Check current status**
+   ```bash
+   secondmem auth status
+   ```
+
+2. **Reconfigure provider**
+   ```bash
+   # For OpenAI
+   secondmem auth openai
+
+   # For Anthropic
+   secondmem auth anthropic
+   ```
+
+3. **Switch providers**
+   ```bash
+   secondmem auth switch
+   ```
+
+4. **Verify API keys**
+   - OpenAI: Check [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+   - Anthropic: Check [console.anthropic.com](https://console.anthropic.com/)
+   - Groq: Check [console.groq.com](https://console.groq.com/)
+
+### GitHub Copilot Issues
+
+**Symptoms:** OAuth flow fails or token invalid
+
+**Solutions:**
+
+1. **Retry authentication**
+   ```bash
+   secondmem auth github
+   ```
+
+2. **Check GitHub permissions**
+   - Ensure you have a GitHub account
+   - Copilot access may require subscription
+
+3. **Browser issues**
+   - Complete the device flow in your default browser
+   - Check for popup blockers
+
+## 📥 Ingestion Problems
+
+### "Classification failed" or "No suitable directory found"
+
+**Symptoms:** Ingest command fails to categorize content
+
+**Solutions:**
+
+1. **Check content quality**
+   - Ensure input has clear topic and substance
+   - Avoid too-short or ambiguous content
+
+2. **Manual classification**
+   - Content gets classified into one of 9 topics
+   - Check if content fits: ai-ml, startups, engineering, etc.
+
+3. **Review agent constitution**
+   ```bash
+   head -50 ~/.secondmem/skill.md
+   ```
+
+### File Parsing Errors
+
+**Symptoms:** "Could not parse file" errors
+
+**Solutions:**
+
+1. **Check file format**
+   - Currently supports plain text (.txt) files
+   - Ensure UTF-8 encoding
+
+2. **File permissions**
+   ```bash
+   ls -la your-file.txt
+   # Should be readable (-r--)
+   ```
+
+3. **File size**
+   - Very large files (>10MB) may cause issues
+   - Consider splitting large content
+
+### "File already exists" Conflicts
+
+**Symptoms:** Ingest suggests content already exists
+
+**Solution:**
+```bash
+# Check what exists
+secondmem ask "What do I already know about [topic]?"
+
+# Ingest with different focus
+secondmem ingest "Additional perspective on [topic]: [content]"
+```
+
+## 💬 Query Issues
+
+### Slow or No Response
+
+**Symptoms:** Queries take too long or return no results
+
+**Solutions:**
+
+1. **Check authentication**
+   ```bash
+   secondmem auth status
+   ```
+
+2. **Switch providers**
+   ```bash
+   secondmem auth switch  # Try a different LLM
+   ```
+
+3. **Check knowledge base**
+   ```bash
+   secondmem stats  # Should show files > 0
+   ```
+
+4. **Validate structure**
+   ```bash
+   secondmem validate
+   ```
+
+### Irrelevant or Wrong Answers
+
+**Symptoms:** Answers don't match your knowledge
+
+**Solutions:**
+
+1. **Be more specific**
+   ```bash
+   # Instead of: "business advice"
+   secondmem ask "What are my notes on startup fundraising?"
+   ```
+
+2. **Check source citations**
+   ```bash
+   secondmem ask --cite "question"
+   ```
+
+3. **Review content quality**
+   - Check if ingested content has clear insights
+   - Look at actual files: `cat ~/.secondmem/knowledge/topic/file.md`
+
+### "Not found" for Known Content
+
+**Symptoms:** You know content exists but queries don't find it
+
+**Solutions:**
+
+1. **Check file location**
+   ```bash
+   find ~/.secondmem/knowledge/ -name "*.md" | xargs grep -l "your-keyword"
+   ```
+
+2. **Validate hierarchies**
+   ```bash
+   secondmem validate
+   ```
+
+3. **Rebalance knowledge base**
+   ```bash
+   secondmem rebalance
+   ```
+
+## 🏗️ Knowledge Base Structure Issues
+
+### Validation Errors
+
+**Symptoms:** `secondmem validate` shows problems
+
+**Common Issues:**
+
+1. **Missing hierarchy.md**
+   ```
+   Fix: secondmem rebalance
+   ```
+
+2. **Broken cross-references**
+   ```
+   Fix: secondmem rebalance
+   ```
+
+3. **Oversized files**
+   ```
+   Fix: secondmem rebalance  # Will split automatically
+   ```
+
+### Hierarchy Problems
+
+**Symptoms:** Tree structure looks wrong
+
+**Solutions:**
+
+1. **Manual rebalance**
+   ```bash
+   secondmem rebalance --full
+   ```
+
+2. **Check for manual edits**
+   - If you edited files directly, run rebalance
+
+3. **Reset if corrupted**
+   ```bash
+   # Backup first!
+   cp -r ~/.secondmem ~/.secondmem-backup
+   rm -rf ~/.secondmem/knowledge/*
+   secondmem init
+   ```
+
+## 📊 Performance Issues
+
+### High Memory Usage
+
+**Symptoms:** secondmem uses too much RAM
+
+**Solutions:**
+
+1. **Check file sizes**
+   ```bash
+   secondmem stats  # Look for oversized files
+   ```
+
+2. **Rebalance regularly**
+   ```bash
+   secondmem rebalance  # Keeps files under 1116 lines
+   ```
+
+3. **Use efficient queries**
+   - Ask specific questions
+   - Avoid very broad queries
+
+### Slow Operations
+
+**Symptoms:** Commands take unusually long
+
+**Solutions:**
+
+1. **Check LLM provider**
+   ```bash
+   secondmem auth switch  # Try Groq for speed
+   ```
+
+2. **Limit query scope**
+   ```bash
+   # Instead of full rebalance
+   secondmem rebalance  # Only affected areas
+   ```
+
+3. **Check system resources**
+   ```bash
+   top  # Look for memory/disk issues
+   ```
+
+## 🔧 Configuration Problems
+
+### Config File Issues
+
+**Symptoms:** Settings not applied
+
+**Solutions:**
+
+1. **Check config syntax**
+   ```bash
+   cat ~/.secondmem/config.toml
+   # Should be valid TOML
+   ```
+
+2. **Restart operations**
+   - Config is read on each command
+   - No restart needed
+
+3. **Reset config**
+   ```bash
+   rm ~/.secondmem/config.toml
+   secondmem init  # Recreates config
+   ```
+
+### Custom Path Issues
+
+**Symptoms:** Custom knowledge base path not working
+
+**Solutions:**
+
+1. **Set environment variable**
+   ```bash
+   export SECONDMEM_PATH="/custom/path"
+   secondmem init --path "/custom/path"
+   ```
+
+2. **Check permissions**
+   ```bash
+   ls -la /custom/path
+   ```
+
+## 📝 Content Quality Issues
+
+### Poor Answer Quality
+
+**Symptoms:** Answers lack depth or accuracy
+
+**Solutions:**
+
+1. **Improve ingestion quality**
+   - Add source attribution
+   - Include context and examples
+   - Distill key insights, not full articles
+
+2. **Review existing content**
+   ```bash
+   # Check what you have
+   secondmem ask --cite "topic overview"
+   ```
+
+3. **Add more diverse sources**
+   - Mix of personal notes, articles, books
+   - Different perspectives on same topic
+
+### Duplicate Content
+
+**Symptoms:** Same information appears multiple times
+
+**Solution:**
+```bash
+secondmem rebalance  # Will detect and merge duplicates
+```
+
+## 🚨 Emergency Recovery
+
+### Complete Knowledge Base Loss
+
+```bash
+# If ~/.secondmem/ is corrupted or deleted
+secondmem init  # Recreates structure
+# You'll need to reconfigure auth
+secondmem auth openai  # Or your preferred provider
+```
+
+### Stuck Operations
+
+```bash
+# If a command hangs
+Ctrl+C  # Interrupt
+# Check logs
+tail ~/.secondmem/logs/*.log
+# Try again or run validate
+secondmem validate
+```
+
+### Rebuild from Scratch
+
+```bash
+# Backup existing
+cp -r ~/.secondmem ~/.secondmem-emergency-backup
+
+# Clean slate
+rm -rf ~/.secondmem
+secondmem init
+secondmem auth openai  # Reconfigure
+
+# Restore content if needed
+cp -r ~/.secondmem-emergency-backup/knowledge/* ~/.secondmem/knowledge/
+secondmem rebalance --full
+```
+
+## 📞 Getting Help
+
+### Self-Help Steps
+
+1. **Run diagnostics**
+   ```bash
+   secondmem validate
+   secondmem stats
+   secondmem auth status
+   ```
+
+2. **Check logs**
+   ```bash
+   tail ~/.secondmem/logs/*.log
+   ```
+
+3. **Try basic operations**
+   ```bash
+   secondmem ask "test"
+   ```
+
+### Community Support
+
+- **GitHub Issues**: [Report bugs](https://github.com/your-org/secondmem/issues)
+- **Discussions**: [Ask questions](https://github.com/your-org/secondmem/discussions)
+- **Documentation**: Check all docs in this directory
+
+### Debug Information
+
+When reporting issues, include:
+```bash
+# System info
+uname -a
+go version
+
+# secondmem info
+secondmem --version
+secondmem auth status
+secondmem stats
+
+# Recent logs
+tail -20 ~/.secondmem/logs/ingest.log
+tail -20 ~/.secondmem/logs/query.log
+```
+
+---
+
+*Most issues resolve with `secondmem rebalance` or rechecking authentication. The system is designed to be self-healing.*

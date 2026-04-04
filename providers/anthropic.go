@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 )
 
 // AnthropicProvider implements LLMProvider for Anthropic
@@ -49,7 +50,9 @@ func (p *AnthropicProvider) Complete(systemPrompt, userPrompt string) (string, e
 	req.Header.Set("x-api-key", p.apiKey)
 	req.Header.Set("anthropic-version", "2023-06-01")
 
-	client := &http.Client{}
+	client := &http.Client{
+		Timeout: 120 * time.Second,
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err

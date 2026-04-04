@@ -1,0 +1,37 @@
+# Building in Public: My Journey
+
+Thread by @levelsio (Pieter Levels)
+
+Building in public has been the best decision for my career and companies.
+
+## The Philosophy
+
+Build in public means:
+- Share your progress openly
+- Document failures and successes
+- Engage with your audience
+- Learn from community feedback
+
+## Why It Works
+
+1. **Accountability**: Public commitment keeps you moving
+2. **Feedback Loop**: Early input from potential users
+3. **Marketing**: Your story becomes your brand
+4. **Network**: Build relationships that lead to opportunities
+
+## The Results
+
+- Nomad List: Built with 1,500+ commits publicly
+- Remote OK: Launched in 3 days, hired first employee from Twitter
+- Company: 40+ people, profitable, no outside funding
+
+## Practical Advice
+
+- Start small: Share daily progress
+- Be honest: Show real struggles
+- Engage actively: Respond to comments
+- Document everything: Code, decisions, metrics
+
+"Build in public. Ship daily. Revenue is king."
+
+— Pieter Levels, 2021

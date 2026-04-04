@@ -1,1 +1,285 @@
-# 2nd-mem
+# secondmem — Markdown-Native Agent Memory
+
+> **The first markdown-native, agent-first knowledge database.** No embeddings. No SQL. No cloud. Just `.md` files with a recursive hierarchy that an LLM navigates like a filesystem-native brain.
+
+## 🚀 What is secondmem?
+
+secondmem is a CLI tool that transforms how you build and query personal knowledge. Unlike traditional note-taking apps built for humans to read, secondmem creates a **markdown-native knowledge base** that agents read and write autonomously.
+
+### Core Philosophy
+- **Agent-first design**: Humans never read the knowledge base directly. Agents maintain and query it.
+- **Markdown-native**: Knowledge lives in plain `.md` files, not databases or vector stores.
+- **Self-organizing**: Every ingest triggers automatic rebalancing — files split, merge, and cross-reference themselves.
+- **Portable & git-friendly**: Your knowledge base is just files you can version control and sync.
+
+### Two Modes
+
+| Mode | Command | Purpose |
+|------|---------|---------|
+| **Write** | `secondmem ingest` | Add new knowledge from tweets, blogs, articles, PDFs |
+| **Read** | `secondmem ask` | Query your knowledge base with natural language |
+
+## ✨ Features
+
+- **Multi-provider LLM support**: OpenAI, Anthropic Claude, Groq, GitHub Copilot
+- **Smart ingestion**: Automatic classification, deduplication, and cross-referencing
+- **Auto-rebalance**: Files split when they grow too large, duplicates merge automatically
+- **Rich input support**: Text files, direct strings, PDFs (planned), ZIP bundles (planned)
+- **Git-compatible**: Knowledge base lives in `~/.secondmem/knowledge/` as plain files
+- **Agent constitution**: LLM reads `skill.md` before every operation for consistent behavior
+
+## 📦 Installation
+
+### Prerequisites
+- Go 1.21+ (for building from source)
+- Linux or macOS (Windows support planned)
+
+### Install from Source
+```bash
+git clone https://github.com/your-org/secondmem.git
+cd secondmem
+go build -o secondmem .
+sudo mv secondmem /usr/local/bin/  # optional: add to PATH
+```
+
+### Verify Installation
+```bash
+secondmem --version
+```
+
+## 🚀 Quick Start
+
+### 1. Initialize your knowledge base
+```bash
+secondmem init
+```
+This creates `~/.secondmem/` with your agent constitution (`skill.md`) and root hierarchy.
+
+### 2. Set up authentication
+```bash
+# Choose your preferred LLM provider
+secondmem auth openai     # or anthropic, groq, github
+```
+
+### 3. Ingest your first knowledge
+```bash
+# From a text file
+secondmem ingest article.txt
+
+# Or directly from string
+secondmem ingest "Airbnb found PMF by focusing on design-conscious travelers in 2008"
+
+# Or from a tweet
+secondmem ingest tweet.txt
+```
+
+### 4. Ask questions
+```bash
+secondmem ask "What do I know about product-market fit?"
+secondmem ask "Summarize my notes on startup distribution strategies"
+```
+
+## 📖 Usage Examples
+
+### Ingesting Different Content Types
+
+```bash
+# Blog post or article
+secondmem ingest startup-blog-post.txt
+
+# Twitter thread
+secondmem ingest pieter-levels-thread.txt
+
+# Research paper summary
+secondmem ingest "Key insight from the transformer paper: attention is all you need"
+
+# Multiple files at once (when ZIP support is added)
+secondmem ingest research-papers.zip
+```
+
+### Querying Your Knowledge
+
+```bash
+# Factual questions
+secondmem ask "What are the key signals of product-market fit?"
+
+# Synthesis requests
+secondmem ask "How do successful startups approach hiring?"
+
+# With source citations
+secondmem ask --cite "What insights do I have about deep work?"
+
+# When knowledge doesn't exist yet
+secondmem ask "What do I know about quantum computing?"
+# → Suggests ingesting relevant content
+```
+
+### Managing Your Knowledge Base
+
+```bash
+# See the hierarchy structure
+secondmem tree
+
+# Get statistics
+secondmem stats
+
+# Validate integrity
+secondmem validate
+
+# Manual rebalance
+secondmem rebalance
+```
+
+## 🎯 How It Works
+
+### The Knowledge Base Structure
+```
+~/.secondmem/
+├── skill.md                    # Agent constitution (rules for all operations)
+├── config.toml                 # Provider keys and preferences
+├── knowledge/                  # The actual knowledge database
+│   ├── hierarchy.md           # Master table of contents
+│   ├── ai-ml/
+│   │   ├── hierarchy.md
+│   │   ├── transformers-arch.md
+│   │   └── attention-mechanism.md
+│   ├── startups/
+│   │   ├── hierarchy.md
+│   │   ├── pmf-frameworks.md
+│   │   └── fundraising-tactics.md
+│   └── productivity/
+│       ├── hierarchy.md
+│       └── deep-work-notes.md
+└── logs/
+    ├── ingest.log
+    └── query.log
+```
+
+### Ingest Flow
+1. **Read constitution**: Agent loads `skill.md` rules
+2. **Classify content**: Determine which topic directory this belongs to
+3. **Find or create file**: Locate existing relevant `.md` file or create new one
+4. **Write knowledge**: Store as structured markdown with source attribution
+5. **Cross-reference**: Add bidirectional links to related content
+6. **Rebalance**: Split oversized files, merge duplicates, update hierarchies
+
+### Query Flow
+1. **Navigate hierarchy**: Agent reads `hierarchy.md` files to find relevant areas
+2. **Read content**: Pulls 2-5 most relevant `.md` files
+3. **Synthesize answer**: Combines information with proper citations
+4. **Handle gaps**: Suggests ingestion when knowledge is missing
+
+### Key Design Decisions
+
+- **No vector search**: The `hierarchy.md` files ARE the index. LLMs navigate like filesystem explorers.
+- **File size limits**: No `.md` file exceeds 1116 lines — splits into subdirectories automatically.
+- **Agent constitution**: Every operation starts by reading `skill.md` for consistent behavior.
+- **Bidirectional cross-references**: Knowledge connections are always mutual.
+
+## 🛠️ Commands Reference
+
+### Core Commands
+
+| Command | Description |
+|---------|-------------|
+| `secondmem init` | Initialize `~/.secondmem/` with agent constitution |
+| `secondmem ingest <source>` | Add knowledge from file or string |
+| `secondmem ask <query>` | Query the knowledge base |
+| `secondmem auth <provider>` | Set up LLM provider authentication |
+
+### Management Commands
+
+| Command | Description |
+|---------|-------------|
+| `secondmem tree` | Display knowledge base hierarchy |
+| `secondmem stats` | Show file counts and topic breakdown |
+| `secondmem validate` | Check all links and structure integrity |
+| `secondmem rebalance` | Manually trigger knowledge base reorganization |
+
+### Configuration
+
+| Command | Description |
+|---------|-------------|
+| `secondmem auth status` | Show current provider and configuration |
+| `secondmem auth switch` | Interactively change LLM provider |
+| `secondmem config` | View/edit configuration settings |
+
+### Flags and Options
+
+#### `ingest` options
+- `--watch <dir>`: Monitor directory for new files (planned)
+- `--dry-run`: Show what would be ingested without doing it
+
+#### `ask` options
+- `--cite`: Include source file citations in answers
+- `--provider <name>`: Override default LLM provider for this query
+
+#### `tree` options
+- `--depth <n>`: Limit hierarchy depth displayed
+
+#### `rebalance` options
+- `--dry-run`: Show what changes would be made
+- `--full`: Rebalance entire knowledge base (not just affected areas)
+
+## 🏗️ Architecture
+
+### System Components
+
+- **CLI Layer**: Command parsing and user interaction (Cobra framework)
+- **Agent Core**: LLM-powered logic for ingest, query, and rebalance operations
+- **Provider Abstraction**: Unified interface for OpenAI, Anthropic, Groq, GitHub Copilot
+- **Knowledge Engine**: File operations, hierarchy management, cross-referencing
+- **Config System**: TOML-based configuration with provider credentials
+
+### LLM Provider Support
+
+| Provider | Model | Best For |
+|----------|-------|----------|
+| **OpenAI** | GPT-4o | Balanced performance and cost |
+| **Anthropic** | Claude Sonnet 3.5+ | Complex reasoning tasks |
+| **Groq** | Llama 3.3 70B | Fast, cost-effective inference |
+| **GitHub Copilot** | GPT-4o/Claude Sonnet | Free tier access via OAuth |
+
+### Knowledge Organization Rules
+
+- **Taxonomy**: 9 top-level categories (ai-ml, startups, engineering, etc.)
+- **Naming**: Kebab-case, semantic filenames (max 5 words)
+- **Structure**: Every directory has `hierarchy.md`, files never exceed 1116 lines
+- **Connections**: Bidirectional cross-references between related content
+
+## 🤝 Contributing
+
+### Development Setup
+```bash
+git clone https://github.com/your-org/secondmem.git
+cd secondmem
+go mod download
+go build
+```
+
+### Testing
+```bash
+go test ./...
+```
+
+### Code Organization
+- `cmd/`: CLI command implementations
+- `agent/`: Core business logic (ingest, query, rebalance)
+- `providers/`: LLM provider integrations
+- `config/`: Configuration management
+- `parsers/`: Input format parsers (txt, pdf, zip)
+
+### Agent Constitution
+All behavior is governed by `skill.md` — the agent reads this before every operation. When adding features, update `skill.md` first.
+
+## 📄 License
+
+MIT License - see LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+Inspired by the insight that personal knowledge management should serve agents first, not humans. Built with Go's philosophy of simple, reliable tools.
+
+---
+
+*secondmem v0.1 — The markdown-native knowledge revolution begins.*
