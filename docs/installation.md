@@ -1,11 +1,11 @@
 # Installation Guide
 
-This guide will help you install secondmem on your system. secondmem is a Go-based CLI tool that runs on Linux, macOS, and Windows.
+This guide will help you install secondmem on your system. secondmem is a Go-based CLI tool that runs on Linux and macOS (Windows support is planned).
 
 ## 📋 Prerequisites
 
 ### System Requirements
-- **Operating System**: Linux (Ubuntu 18.04+, CentOS 7+, etc.), macOS (10.15+), or Windows 10/11
+- **Operating System**: Linux (Ubuntu 18.04+, CentOS 7+, etc.) or macOS (10.15+)
 - **Architecture**: x86_64 or ARM64
 - **Memory**: 512MB RAM minimum, 1GB recommended
 - **Storage**: 100MB free space for installation + knowledge base storage
@@ -48,50 +48,34 @@ This guide will help you install secondmem on your system. secondmem is a Go-bas
    secondmem --help
    ```
 
-### Method 2: Download Pre-built Binary
+### Method 2: Download Pre-built Binary (Coming Soon)
 
-Download the appropriate binary for your platform from [GitHub Releases](https://github.com/your-org/secondmem/releases)
+When releases are available:
 
-**Linux/macOS:**
-```bash
-tar -xzf secondmem-linux-x64.tar.gz
-sudo mv secondmem /usr/local/bin/
-```
+1. **Download the appropriate binary** for your platform from [GitHub Releases](https://github.com/your-org/secondmem/releases)
 
-**Windows:**
-```powershell
-# Download secondmem.exe from GitHub Releases
-# Move to a directory in your PATH, e.g.:
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.secondmem\bin"
-Move-Item secondmem.exe "$env:USERPROFILE\.secondmem\bin\"
-# Add to PATH if not already present
-$currentPath = [Environment]::GetEnvironmentVariable("PATH", "User")
-if ($currentPath -notlike "*$env:USERPROFILE\.secondmem\bin*") {
-    [Environment]::SetEnvironmentVariable("PATH", "$currentPath;$env:USERPROFILE\.secondmem\bin", "User")
-}
-```
+2. **Extract and install**
+   ```bash
+   # Linux
+   tar -xzf secondmem-linux-x64.tar.gz
+   sudo mv secondmem /usr/local/bin/
 
-Verify installation:
-```bash
-secondmem --version
-```
+   # macOS
+   unzip secondmem-macos-x64.zip
+   sudo mv secondmem /usr/local/bin/
+   ```
 
-### Method 3: Install via Package Manager
+3. **Verify installation**
+   ```bash
+   secondmem --version
+   ```
 
-**macOS/Linux:**
-- **Homebrew**: `brew install secondmem` (planned)
-- **Snap**: `snap install secondmem` (planned)
+### Method 3: Install via Package Manager (Planned)
 
-**Windows:**
-- **Scoop**:
-  ```powershell
-  scoop bucket add secondmem https://github.com/om-ashish-soni/scoop-secondmem
-  scoop install secondmem
-  ```
-- **PowerShell install script**:
-  ```powershell
-  iwr https://raw.githubusercontent.com/om-ashish-soni/2nd-mem/main/install.ps1 | iex
-  ```
+Future support for package managers:
+- **Homebrew** (macOS/Linux): `brew install secondmem`
+- **Snap** (Linux): `snap install secondmem`
+- **Apt** (Ubuntu/Debian): `sudo apt install secondmem`
 
 ## 🔧 Post-Installation Setup
 
@@ -102,7 +86,7 @@ secondmem init
 ```
 
 This creates:
-- `~/.secondmem/` directory (on Windows: `C:\Users\<username>\.secondmem\`)
+- `~/.secondmem/` directory
 - Agent constitution (`skill.md`)
 - Configuration file (`config.toml`)
 - Knowledge base root (`knowledge/`)
@@ -197,44 +181,6 @@ sudo mv secondmem /usr/local/bin/
 
 The Go binary is universal and works on both Intel and Apple Silicon Macs.
 
-### Windows
-
-**Option 1 — Build from source**
-```powershell
-# Install Go from https://golang.org/dl/ or via winget:
-winget install GoLang.Go
-
-# Clone and build
-git clone https://github.com/your-org/secondmem.git
-cd secondmem
-go build -o secondmem.exe .
-# Add to PATH (optional)
-$installDir = "$env:USERPROFILE\.secondmem\bin"
-New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-Move-Item secondmem.exe $installDir\
-$currentPath = [Environment]::GetEnvironmentVariable("PATH", "User")
-if ($currentPath -notlike "*$installDir*") {
-    [Environment]::SetEnvironmentVariable("PATH", "$currentPath;$installDir", "User")
-}
-```
-
-**Option 2 — PowerShell install script**
-```powershell
-iwr https://raw.githubusercontent.com/om-ashish-soni/2nd-mem/main/install.ps1 | iex
-```
-
-**Option 3 — Scoop**
-```powershell
-scoop bucket add secondmem https://github.com/om-ashish-soni/scoop-secondmem
-scoop install secondmem
-```
-
-> **Windows Notes:**
-> - Best terminal: **Windows Terminal** or **PowerShell 7+**
-> - CMD is supported but falls back to ASCII symbols (`[OK]`, `[WARN]`, `[FAIL]`)
-> - Knowledge base stored at: `C:\Users\<you>\.secondmem\`
-> - WSL2 users: use the Linux binary instead
-
 ## 🔍 Troubleshooting Installation
 
 ### Go Version Issues
@@ -316,4 +262,4 @@ Once installed:
 
 ---
 
-*Installation verified on: Ubuntu 20.04, macOS 12.0, CentOS 8, Windows 10/11*
+*Installation verified on: Ubuntu 20.04, macOS 12.0, CentOS 8*

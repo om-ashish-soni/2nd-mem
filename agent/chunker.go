@@ -1,7 +1,6 @@
 package agent
 
 import (
-	"bufio"
 	"strings"
 )
 
@@ -67,11 +66,7 @@ func ChunkAtBoundaries(content string, maxWords int) []ChunkResult {
 		}}
 	}
 
-	scanner := bufio.NewScanner(strings.NewReader(content))
-	var lines []string
-	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
-	}
+	lines := strings.Split(content, "\n")
 	var chunks []ChunkResult
 	var currentChunk strings.Builder
 	currentWords := 0

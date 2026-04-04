@@ -74,11 +74,8 @@ This creates:
 				cwd, _ := os.Getwd()
 				skillSrc = filepath.Join(filepath.Dir(cwd), "skill.md")
 				if _, err := os.Stat(skillSrc); os.IsNotExist(err) {
-					// Last resort: try executable's directory
-					execPath, execErr := os.Executable()
-					if execErr == nil {
-						skillSrc = filepath.Join(filepath.Dir(execPath), "skill.md")
-					}
+					// Last resort: check /mnt/linux_disk/opensource/2nd-mem/skill.md
+					skillSrc = "/mnt/linux_disk/opensource/2nd-mem/skill.md"
 				}
 			}
 		}

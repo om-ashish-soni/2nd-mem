@@ -103,7 +103,7 @@ model = "gpt-4o"
 - [ ] Session token cached in memory, refreshed 2 min before 30 min expiry
 - [ ] If PAT is invalid or expired: clear error message + re-auth prompt shown
 - [ ] `secondmem auth status` shows `provider: copilot (pat mode)`
-- [ ] Works on Linux, macOS, and Windows
+- [ ] Works on Linux and macOS
 
 ---
 
@@ -200,7 +200,7 @@ model = "gpt-4o"
 - [ ] Runtime session token exchange + refresh identical to SECONDMEM-019
 - [ ] `secondmem auth status` shows `provider: copilot (device-flow mode)`
 - [ ] Handles polling edge cases: `authorization_pending`, `slow_down`, `expired_token`, `access_denied`
-- [ ] Works on Linux, macOS, and Windows
+- [ ] Works on Linux and macOS
 
 ---
 

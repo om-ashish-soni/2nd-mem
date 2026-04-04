@@ -26,7 +26,7 @@ secondmem init
 ```
 
 **What happens:**
-- Creates `~/.secondmem/` directory (on Windows: `C:\Users\<username>\.secondmem\`)
+- Creates `~/.secondmem/` directory
 - Generates `skill.md` (the agent constitution that defines behavior)
 - Creates `config.toml` (your configuration file)
 - Sets up `knowledge/` directory (where your knowledge lives)
@@ -34,10 +34,13 @@ secondmem init
 
 **Expected output:**
 ```
-Initialized secondmem at ~/.secondmem
+Initializing secondmem knowledge base at ~/.secondmem/
+Created: ~/.secondmem/skill.md
+Created: ~/.secondmem/config.toml
+Created: ~/.secondmem/knowledge/hierarchy.md
+Created: ~/.secondmem/logs/
+Knowledge base initialized successfully!
 ```
-
-> **Windows users:** Paths will show `C:\Users\<username>\.secondmem` instead of `~/.secondmem`.
 
 ## 🔑 Step 2: Set Up Authentication
 
@@ -87,7 +90,6 @@ Now let's add some knowledge to your base. We'll start with a simple text file.
 
 Create a text file with some knowledge:
 
-**Linux/macOS:**
 ```bash
 cat > my-first-knowledge.txt << 'EOF'
 # Product-Market Fit
@@ -103,24 +105,6 @@ Key indicators:
 
 Source: Inspired by Marc Andreessen's PMF Framework
 EOF
-```
-
-**Windows (PowerShell):**
-```powershell
-@"
-# Product-Market Fit
-
-Product-market fit occurs when a product satisfies a strong market demand.
-It's the moment when your product has found its ideal customer segment.
-
-Key indicators:
-- Users love your product and tell others about it
-- Organic growth happens without heavy marketing spend
-- Users are disappointed when features are removed
-- The product solves a real pain point
-
-Source: Inspired by Marc Andreessen's PMF Framework
-"@ | Out-File -Encoding UTF8 my-first-knowledge.txt
 ```
 
 ### Ingest the Content
@@ -141,14 +125,14 @@ secondmem ingest my-first-knowledge.txt
 
 **Expected output:**
 ```
+Reading constitution from ~/.secondmem/skill.md
 Classified content as: startups
 Created: ~/.secondmem/knowledge/startups/pmf-frameworks.md
 Updated: ~/.secondmem/knowledge/startups/hierarchy.md
 Updated: ~/.secondmem/knowledge/hierarchy.md
 Rebalance completed
+Ingest logged to ~/.secondmem/logs/ingest.log
 ```
-
-> **Windows users:** Paths will use backslash separators, e.g. `C:\Users\<you>\.secondmem\knowledge\startups\pmf-frameworks.md`.
 
 ## 💬 Step 4: Query Your Knowledge
 
@@ -223,7 +207,6 @@ Topics:
 
 Let's see what the agent created:
 
-**Linux/macOS:**
 ```bash
 # View the content file
 cat ~/.secondmem/knowledge/startups/pmf-frameworks.md
@@ -232,22 +215,12 @@ cat ~/.secondmem/knowledge/startups/pmf-frameworks.md
 cat ~/.secondmem/knowledge/startups/hierarchy.md
 ```
 
-**Windows (PowerShell):**
-```powershell
-# View the content file
-type "$env:USERPROFILE\.secondmem\knowledge\startups\pmf-frameworks.md"
-
-# View the hierarchy
-type "$env:USERPROFILE\.secondmem\knowledge\startups\hierarchy.md"
-```
-
 ## 📝 Step 6: Add More Knowledge
 
 Let's add a related piece of knowledge to see cross-referencing in action.
 
 ### Create Another File
 
-**Linux/macOS:**
 ```bash
 cat > startup-growth.txt << 'EOF'
 # Startup Growth After PMF
@@ -268,27 +241,6 @@ Source: Personal notes on startup scaling
 EOF
 ```
 
-**Windows (PowerShell):**
-```powershell
-@"
-# Startup Growth After PMF
-
-Once you've achieved product-market fit, focus shifts to scalable growth.
-The key is finding the right distribution channels for your product.
-
-Distribution strategies:
-- Content marketing and SEO
-- Paid advertising (if unit economics allow)
-- Strategic partnerships
-- Word-of-mouth and referrals
-- Sales teams for enterprise
-
-Remember: distribution is often more important than the product itself.
-
-Source: Personal notes on startup scaling
-"@ | Out-File -Encoding UTF8 startup-growth.txt
-```
-
 ### Ingest It
 
 ```bash
@@ -301,7 +253,6 @@ Notice how the agent might create cross-references between your PMF and growth c
 
 Add one more piece of knowledge to trigger rebalancing:
 
-**Linux/macOS:**
 ```bash
 cat > fundraising-basics.txt << 'EOF'
 # Startup Fundraising Basics
@@ -319,26 +270,6 @@ Always be fundraising - even when you don't need money.
 
 Source: Y Combinator advice
 EOF
-```
-
-**Windows (PowerShell):**
-```powershell
-@"
-# Startup Fundraising Basics
-
-Fundraising is about convincing investors to back your vision.
-Key elements of a compelling pitch:
-
-Problem: Clear, painful problem you're solving
-Solution: How your product uniquely solves it
-Market: Large, growing market opportunity
-Team: Capable team to execute
-Traction: Evidence that people want your solution
-
-Always be fundraising - even when you don't need money.
-
-Source: Y Combinator advice
-"@ | Out-File -Encoding UTF8 fundraising-basics.txt
 ```
 
 ```bash
@@ -366,21 +297,11 @@ You've successfully:
 
 If you want to start fresh:
 
-**Linux/macOS:**
 ```bash
+# Remove the knowledge base
 rm -rf ~/.secondmem/
-secondmem init
-```
 
-**Windows (PowerShell):**
-```powershell
-Remove-Item -Recurse -Force "$env:USERPROFILE\.secondmem"
-secondmem init
-```
-
-**Windows (CMD):**
-```cmd
-rmdir /s /q %USERPROFILE%\.secondmem
+# Reinitialize
 secondmem init
 ```
 

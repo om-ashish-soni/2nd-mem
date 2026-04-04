@@ -57,37 +57,14 @@ Instead of throwing your knowledge into a black-box database, secondmem builds a
 
 ### Prerequisites
 - Go 1.21+ (for building from source)
-- Linux, macOS, or Windows
+- Linux or macOS (Windows support planned)
 
 ### Install from Source
 ```bash
 git clone https://github.com/your-org/secondmem.git
 cd secondmem
 go build -o secondmem .
-sudo mv secondmem /usr/local/bin/  # optional: add to PATH (Linux/macOS)
-```
-
-### Windows
-
-**Option 1 — PowerShell (recommended)**
-```powershell
-iwr https://raw.githubusercontent.com/om-ashish-soni/2nd-mem/main/install.ps1 | iex
-```
-
-**Option 2 — Scoop**
-```powershell
-scoop bucket add secondmem https://github.com/om-ashish-soni/scoop-secondmem
-scoop install secondmem
-```
-
-**Option 3 — Manual**
-Download `secondmem.exe` from GitHub Releases and add to your PATH.
-
-**Option 4 — Build from source**
-```powershell
-git clone https://github.com/your-org/secondmem.git
-cd secondmem
-go build -o secondmem.exe .
+sudo mv secondmem /usr/local/bin/  # optional: add to PATH
 ```
 
 ### Verify Installation
@@ -102,8 +79,6 @@ secondmem --version
 secondmem init
 ```
 This creates `~/.secondmem/` with your agent constitution (`skill.md`) and root hierarchy.
-
-On Windows, this creates `C:\Users\<you>\.secondmem\`.
 
 ### 2. Set up authentication
 ```bash
@@ -273,14 +248,6 @@ secondmem rebalance
 - `--full`: Rebalance entire knowledge base (not just affected areas)
 
 ## 🏗️ Architecture
-
-### Windows Notes
-- Knowledge base stored at: `C:\Users\<you>\.secondmem\`
-- Best terminal: Windows Terminal or PowerShell 7+
-- CMD is supported but falls back to ASCII symbols (`[OK]`, `[WARN]`, `[FAIL]`)
-- WSL2 users: use the Linux binary instead for the best experience
-- Clipboard integration uses the built-in `clip` command
-- Browser opening uses `rundll32 url.dll,FileProtocolHandler`
 
 ### System Components
 

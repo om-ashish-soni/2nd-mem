@@ -6,7 +6,6 @@ Common issues and their solutions when using secondmem. If you're stuck, check t
 
 Run these commands to check your setup:
 
-**Linux/macOS:**
 ```bash
 # Check if secondmem is installed
 which secondmem
@@ -24,24 +23,6 @@ secondmem validate
 tail ~/.secondmem/logs/ingest.log
 ```
 
-**Windows (PowerShell):**
-```powershell
-# Check if secondmem is installed
-Get-Command secondmem
-
-# Verify knowledge base exists
-Get-ChildItem -Force "$env:USERPROFILE\.secondmem"
-
-# Check authentication status
-secondmem auth status
-
-# Validate knowledge base integrity
-secondmem validate
-
-# See recent activity
-Get-Content -Tail 20 "$env:USERPROFILE\.secondmem\logs\ingest.log"
-```
-
 ## 📦 Installation Issues
 
 ### "command not found: secondmem"
@@ -51,22 +32,12 @@ Get-Content -Tail 20 "$env:USERPROFILE\.secondmem\logs\ingest.log"
 **Solutions:**
 
 1. **Check PATH**
-
-   **Linux/macOS:**
    ```bash
    echo $PATH
    # Should include /usr/local/bin or ~/bin
    ```
 
-   **Windows (PowerShell):**
-   ```powershell
-   $env:PATH
-   # Should include %USERPROFILE%\.secondmem\bin or your install directory
-   ```
-
 2. **Reinstall**
-
-   **Linux/macOS:**
    ```bash
    # If installed to custom location
    export PATH="$HOME/bin:$PATH"
@@ -75,26 +46,10 @@ Get-Content -Tail 20 "$env:USERPROFILE\.secondmem\logs\ingest.log"
    sudo cp /path/to/secondmem /usr/local/bin/
    ```
 
-   **Windows (PowerShell):**
-   ```powershell
-   # Check where secondmem.exe is located
-   Get-Command secondmem | Select-Object -ExpandProperty Source
-
-   # Re-download using install script
-   iwr https://raw.githubusercontent.com/om-ashish-soni/2nd-mem/main/install.ps1 | iex
-   ```
-
 3. **Verify binary**
-
-   **Linux/macOS:**
    ```bash
    ls -la /usr/local/bin/secondmem
    # Should show executable permissions (-rwxr-xr-x)
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   Get-Item "$env:USERPROFILE\.secondmem\bin\secondmem.exe" | Select-Object Name, Length, LastWriteTime
    ```
 
 ### Build Failures
@@ -126,27 +81,12 @@ Get-Content -Tail 20 "$env:USERPROFILE\.secondmem\logs\ingest.log"
 **Symptoms:** "Permission denied" during installation
 
 **Solution:**
-
-**Linux/macOS:**
 ```bash
 # Install to user directory instead
 mkdir -p ~/bin
 cp secondmem ~/bin/
 export PATH="$HOME/bin:$PATH"
 echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
-```
-
-**Windows (PowerShell):**
-```powershell
-# Install to user directory
-$installDir = "$env:USERPROFILE\.secondmem\bin"
-New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-Move-Item secondmem.exe $installDir\
-# Add to PATH
-$currentPath = [Environment]::GetEnvironmentVariable("PATH", "User")
-if ($currentPath -notlike "*$installDir*") {
-    [Environment]::SetEnvironmentVariable("PATH", "$currentPath;$installDir", "User")
-}
 ```
 
 ## 🔑 Authentication Problems
@@ -226,15 +166,8 @@ secondmem auth copilot --device --model claude-haiku-4.5
    - Check if content fits: ai-ml, startups, engineering, etc.
 
 3. **Review agent constitution**
-
-   **Linux/macOS:**
    ```bash
    head -50 ~/.secondmem/skill.md
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   Get-Content -TotalCount 50 "$env:USERPROFILE\.secondmem\skill.md"
    ```
 
 ### File Parsing Errors
@@ -248,16 +181,9 @@ secondmem auth copilot --device --model claude-haiku-4.5
    - Ensure UTF-8 encoding
 
 2. **File permissions**
-
-   **Linux/macOS:**
    ```bash
    ls -la your-file.txt
    # Should be readable (-r--)
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   Get-Item your-file.txt | Select-Object Name, Length, IsReadOnly
    ```
 
 3. **File size**
@@ -324,17 +250,7 @@ secondmem ingest "Additional perspective on [topic]: [content]"
 
 3. **Review content quality**
    - Check if ingested content has clear insights
-   - Look at actual files:
-
-   **Linux/macOS:**
-   ```bash
-   cat ~/.secondmem/knowledge/topic/file.md
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   type "$env:USERPROFILE\.secondmem\knowledge\topic\file.md"
-   ```
+   - Look at actual files: `cat ~/.secondmem/knowledge/topic/file.md`
 
 ### "Not found" for Known Content
 
@@ -343,15 +259,8 @@ secondmem ingest "Additional perspective on [topic]: [content]"
 **Solutions:**
 
 1. **Check file location**
-
-   **Linux/macOS:**
    ```bash
    find ~/.secondmem/knowledge/ -name "*.md" | xargs grep -l "your-keyword"
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   Get-ChildItem -Recurse "$env:USERPROFILE\.secondmem\knowledge" -Filter "*.md" | Select-String "your-keyword" | Select-Object -ExpandProperty Path -Unique
    ```
 
 2. **Validate hierarchies**
@@ -402,20 +311,10 @@ secondmem ingest "Additional perspective on [topic]: [content]"
    - If you edited files directly, run rebalance
 
 3. **Reset if corrupted**
-
-   **Linux/macOS:**
    ```bash
    # Backup first!
    cp -r ~/.secondmem ~/.secondmem-backup
    rm -rf ~/.secondmem/knowledge/*
-   secondmem init
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   # Backup first!
-   Copy-Item -Recurse "$env:USERPROFILE\.secondmem" "$env:USERPROFILE\.secondmem-backup"
-   Remove-Item "$env:USERPROFILE\.secondmem\knowledge\*" -Recurse
    secondmem init
    ```
 
@@ -459,14 +358,9 @@ secondmem ingest "Additional perspective on [topic]: [content]"
    ```
 
 3. **Check system resources**
-
-   **Linux/macOS:**
    ```bash
    top  # Look for memory/disk issues
    ```
-
-   **Windows:**
-   - Open Task Manager (`Ctrl+Shift+Esc`) or run `Get-Process` in PowerShell
 
 ## 🔧 Configuration Problems
 
@@ -477,16 +371,8 @@ secondmem ingest "Additional perspective on [topic]: [content]"
 **Solutions:**
 
 1. **Check config syntax**
-
-   **Linux/macOS:**
    ```bash
    cat ~/.secondmem/config.toml
-   # Should be valid TOML
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   type "$env:USERPROFILE\.secondmem\config.toml"
    # Should be valid TOML
    ```
 
@@ -495,16 +381,8 @@ secondmem ingest "Additional perspective on [topic]: [content]"
    - No restart needed
 
 3. **Reset config**
-
-   **Linux/macOS:**
    ```bash
    rm ~/.secondmem/config.toml
-   secondmem init  # Recreates config
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   Remove-Item "$env:USERPROFILE\.secondmem\config.toml"
    secondmem init  # Recreates config
    ```
 

@@ -1,7 +1,6 @@
 package agent
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -176,11 +175,7 @@ func ValidateHierarchyLinks(hierarchyPath, rootPath string) []string {
 }
 
 func extractSection(content, header string) string {
-	scanner := bufio.NewScanner(strings.NewReader(content))
-	var lines []string
-	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
-	}
+	lines := strings.Split(content, "\n")
 	inSection := false
 	var result strings.Builder
 
@@ -208,9 +203,10 @@ func extractEntries(content, section string) []HierarchyEntry {
 
 	var entries []HierarchyEntry
 	linkRegex := regexp.MustCompile(`\[([^\]]+)\]\(([^)]+)\)\s*[-—–]?\s*(.*)`)
-	scanner := bufio.NewScanner(strings.NewReader(sectionContent))
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
+	lines := strings.Split(sectionContent, "\n")
+
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
 		if !strings.HasPrefix(line, "- ") {
 			continue
 		}
