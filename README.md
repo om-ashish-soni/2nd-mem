@@ -21,7 +21,7 @@ secondmem is a CLI tool that transforms how you build and query personal knowled
 
 ## ✨ Features
 
-- **Multi-provider LLM support**: OpenAI, Anthropic Claude, Groq, GitHub Copilot
+- **GitHub Copilot LLM backend**: Uses your existing Copilot subscription via device auth
 - **Smart ingestion**: Automatic classification, deduplication, and cross-referencing
 - **Auto-rebalance**: Files split when they grow too large, duplicates merge automatically
 - **Rich input support**: Text files, direct strings, PDFs (planned), ZIP bundles (planned)
@@ -57,9 +57,10 @@ This creates `~/.secondmem/` with your agent constitution (`skill.md`) and root 
 
 ### 2. Set up authentication
 ```bash
-# Choose your preferred LLM provider
-secondmem auth openai     # or anthropic, groq, github
+# Authenticate with GitHub Copilot (recommended — only supported method)
+secondmem auth copilot --device
 ```
+This opens a device flow where you authorize via your browser. You need an active GitHub Copilot subscription.
 
 ### 3. Ingest your first knowledge
 ```bash
@@ -200,9 +201,9 @@ secondmem rebalance
 
 | Command | Description |
 |---------|-------------|
+| `secondmem auth copilot --device` | Authenticate with GitHub Copilot |
+| `secondmem auth copilot --list-models` | List available Copilot models |
 | `secondmem auth status` | Show current provider and configuration |
-| `secondmem auth switch` | Interactively change LLM provider |
-| `secondmem config` | View/edit configuration settings |
 
 ### Flags and Options
 
@@ -235,10 +236,12 @@ secondmem rebalance
 
 | Provider | Model | Best For |
 |----------|-------|----------|
-| **OpenAI** | GPT-4o | Balanced performance and cost |
-| **Anthropic** | Claude Sonnet 3.5+ | Complex reasoning tasks |
-| **Groq** | Llama 3.3 70B | Fast, cost-effective inference |
-| **GitHub Copilot** | GPT-4o/Claude Sonnet | Free tier access via OAuth |
+| **GitHub Copilot** | claude-haiku-4.5 (default) | Fast, included with your Copilot subscription |
+| **GitHub Copilot** | claude-sonnet-4.6 | Complex reasoning tasks |
+| **GitHub Copilot** | gpt-5-mini | Balanced performance |
+| **GitHub Copilot** | gemini-3.1-pro-preview | Google's latest model |
+
+Available models depend on your GitHub Copilot subscription tier. Run `secondmem auth copilot --list-models` to see what's available to you.
 
 ### Knowledge Organization Rules
 

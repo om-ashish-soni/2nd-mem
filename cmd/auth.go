@@ -461,7 +461,14 @@ func requestDeviceCode() (deviceCode, userCode, verificationURI string, interval
 	data.Set("client_id", vscodeClientID)
 	data.Set("scope", "read:user")
 
-	resp, err := http.PostForm("https://github.com/login/device/code", data)
+	req, err := http.NewRequest("POST", "https://github.com/login/device/code", strings.NewReader(data.Encode()))
+	if err != nil {
+		return "", "", "", 0, 0, fmt.Errorf("failed to create request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Accept", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return "", "", "", 0, 0, fmt.Errorf("HTTP request failed: %w", err)
 	}

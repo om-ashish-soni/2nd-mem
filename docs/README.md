@@ -15,6 +15,7 @@ This documentation is organized following the [Divio documentation system](https
 
 | Document | Type | Purpose |
 |----------|------|---------|
+| [Quick Start: GitHub Copilot](quick-start-copilot.md) | Tutorial | Get up and running with Copilot in 5 minutes |
 | [Installation](installation.md) | Tutorial | Get secondmem up and running on your system |
 | [Getting Started](getting-started.md) | Tutorial | First steps from zero to your first query |
 | [Usage Guide](usage-guide.md) | How-to | Advanced usage patterns and best practices |
@@ -26,10 +27,9 @@ This documentation is organized following the [Divio documentation system](https
 
 If you're new to secondmem:
 
-1. Start with the main [README.md](../README.md) for an overview
-2. Follow [Installation](installation.md) to set up secondmem
-3. Complete [Getting Started](getting-started.md) for your first knowledge base
-4. Explore [Usage Guide](usage-guide.md) for advanced features
+1. Start with [Quick Start: GitHub Copilot](quick-start-copilot.md) — the fastest way to get running
+2. Follow [Getting Started](getting-started.md) for a full tutorial
+3. Explore [Usage Guide](usage-guide.md) for advanced features
 
 ## 📂 Repository Structure
 

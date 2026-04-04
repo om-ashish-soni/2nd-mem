@@ -1,10 +1,13 @@
 [model]
-provider = "openai"
+provider = "copilot"
+
+[copilot]
+github_token = "ghp_test123"
 
 [openai]
 api_key = ""
 model = "gpt-4o"
 
 [knowledge]
-path = "~/.secondmem/knowledge"
+path = ".secondmem/knowledge"
 max_file_lines = 1116

@@ -14,7 +14,7 @@ By the end of this tutorial, you'll know how to:
 ## 📋 Prerequisites
 
 - secondmem installed (see [Installation](installation.md))
-- An API key for at least one LLM provider (OpenAI, Anthropic, or Groq)
+- A GitHub account with an active Copilot subscription
 - About 15 minutes of time
 
 ## 🚀 Step 1: Initialize Your Knowledge Base
@@ -44,31 +44,31 @@ Knowledge base initialized successfully!
 
 ## 🔑 Step 2: Set Up Authentication
 
-secondmem uses LLM providers to understand and organize your content. Let's configure one.
+secondmem uses **GitHub Copilot** as the LLM provider. You need an active GitHub Copilot subscription (included with GitHub Pro, Enterprise, or as a standalone add-on).
 
-### Option A: OpenAI (Recommended)
-
-```bash
-secondmem auth openai
-```
-
-When prompted, enter your OpenAI API key (get one from [platform.openai.com](https://platform.openai.com/api-keys)).
-
-### Option B: Anthropic (Alternative)
+### Authenticate with GitHub Copilot
 
 ```bash
-secondmem auth anthropic
+secondmem auth copilot --device
 ```
 
-Enter your Anthropic API key from [console.anthropic.com](https://console.anthropic.com/).
+**What happens:**
+1. You'll see a disclaimer — type `y` to continue
+2. A device code and URL will be displayed:
+   ```
+   Open this URL in your browser: https://github.com/login/device
+   Enter code: XXXX-XXXX
+   ```
+3. Open the URL in your browser, enter the code, and authorize
+4. The CLI will automatically poll and save the token
 
-### Option C: Groq (Free Option)
-
-```bash
-secondmem auth groq
+**Expected output:**
 ```
-
-Enter your Groq API key from [console.groq.com](https://console.groq.com/keys).
+✓ Authenticated
+✓ Copilot subscription verified: <your-plan>
+✓ Saved to ~/.secondmem/config.toml
+Provider: copilot (device-flow mode) | model: claude-haiku-4.5
+```
 
 ### Verify Authentication
 
@@ -78,8 +78,8 @@ secondmem auth status
 
 You should see:
 ```
-Active provider: openai
-API Key: sk-****masked**** (configured)
+Active provider: copilot
+GitHub Copilot: ghu_****masked**** (mode: device, model: claude-haiku-4.5)
 ```
 
 ## 📥 Step 3: Ingest Your First Knowledge

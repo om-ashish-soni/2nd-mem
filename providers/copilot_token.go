@@ -65,6 +65,9 @@ func (m *CopilotTokenManager) refreshLocked() (string, error) {
 
 	req.Header.Set("Authorization", "Bearer "+m.githubToken)
 	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "GitHubCopilot/1.200.0")
+	req.Header.Set("Editor-Version", "vscode/1.96.0")
+	req.Header.Set("Editor-Plugin-Version", "copilot-chat/0.22.0")
 
 	resp, err := m.httpClient.Do(req)
 	if err != nil {

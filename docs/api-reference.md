@@ -20,12 +20,9 @@ Complete technical reference for all secondmem commands, options, and configurat
 
 | Command | Description |
 |---------|-------------|
-| `secondmem auth openai` | Configure OpenAI | - |
-| `secondmem auth anthropic` | Configure Anthropic | - |
-| `secondmem auth groq` | Configure Groq | - |
-| `secondmem auth github` | Configure GitHub Copilot | - |
-| `secondmem auth status` | Show auth status | - |
-| `secondmem auth switch` | Switch provider | - |
+| `secondmem auth copilot --device` | Authenticate with GitHub Copilot (recommended) |
+| `secondmem auth copilot --list-models` | List available Copilot models |
+| `secondmem auth status` | Show auth status |
 
 ## 🚀 secondmem init
 
@@ -428,45 +425,39 @@ Fix recommended: Run 'secondmem rebalance' to repair
 
 ## 🔑 Authentication Commands
 
-### secondmem auth openai
+### secondmem auth copilot
 
-Configure OpenAI API access.
-
-```bash
-secondmem auth openai
-```
-
-Prompts for API key, validates, and saves to `config.toml`.
-
-### secondmem auth anthropic
-
-Configure Anthropic API access.
+Authenticate with GitHub Copilot using the OAuth device flow. This is the **only supported authentication method**.
 
 ```bash
-secondmem auth anthropic
+secondmem auth copilot --device
 ```
 
-Prompts for API key from Anthropic console.
+**Process:**
+1. A disclaimer is shown — type `y` to continue
+2. A device code and verification URL are displayed
+3. Open the URL in your browser and enter the code
+4. Authorize the request on GitHub
+5. The CLI polls and saves the token automatically
 
-### secondmem auth groq
-
-Configure Groq API access.
-
+**Options:**
 ```bash
-secondmem auth groq
+      --device         Authenticate using OAuth device flow
+      --model string   Set the Copilot model (default: claude-haiku-4.5)
+      --list-models    List available Copilot models for your subscription
 ```
 
-Prompts for API key from Groq console.
-
-### secondmem auth github
-
-Configure GitHub Copilot access.
-
+**Examples:**
 ```bash
-secondmem auth github
-```
+# Authenticate with default model
+secondmem auth copilot --device
 
-Initiates OAuth device flow for Copilot token.
+# Authenticate with specific model
+secondmem auth copilot --device --model claude-sonnet-4.6
+
+# List available models
+secondmem auth copilot --list-models
+```
 
 ### secondmem auth status
 
@@ -478,20 +469,9 @@ secondmem auth status
 
 Output:
 ```
-Active provider: openai
-API Key: sk-****masked**** (configured)
-Available providers: openai, anthropic, groq, github
+Active provider: copilot
+GitHub Copilot: ghu_****masked**** (mode: device, model: claude-haiku-4.5)
 ```
-
-### secondmem auth switch
-
-Interactively switch active LLM provider.
-
-```bash
-secondmem auth switch
-```
-
-Presents menu of configured providers.
 
 ## ⚙️ Configuration
 
@@ -501,34 +481,21 @@ Location: `~/.secondmem/config.toml`
 
 ```toml
 [model]
-provider = "openai"  # active provider
+provider = "copilot"
+
+[copilot]
+mode = "device"
+github_token = "ghu_xxxx"
+model = "claude-haiku-4.5"
 
 [knowledge]
 path = "~/.secondmem/knowledge"
 max_file_lines = 1116
-
-[openai]
-api_key = "sk-xxxx"
-model = "gpt-4o"
-
-[anthropic]
-api_key = "sk-ant-xxxx"
-model = "claude-sonnet-4-5"
-
-[groq]
-api_key = "gsk_xxxx"
-model = "llama-3.3-70b-versatile"
-
-[github]
-token = "ghu_xxxx"
 ```
 
 ### Environment Variables
 
 - `SECONDMEM_PATH`: Override default knowledge base path
-- `OPENAI_API_KEY`: Set OpenAI key (alternative to config)
-- `ANTHROPIC_API_KEY`: Set Anthropic key
-- `GROQ_API_KEY`: Set Groq key
 
 ## 📝 File Formats
 

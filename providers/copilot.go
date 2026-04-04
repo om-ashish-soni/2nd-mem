@@ -3,9 +3,22 @@ package providers
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	openai "github.com/sashabaranov/go-openai"
 )
+
+// copilotHTTPClient wraps an http.Client and injects VSCode-like headers.
+type copilotHTTPClient struct {
+	inner *http.Client
+}
+
+func (c *copilotHTTPClient) Do(req *http.Request) (*http.Response, error) {
+	req.Header.Set("User-Agent", "GitHubCopilot/1.200.0")
+	req.Header.Set("Editor-Version", "vscode/1.96.0")
+	req.Header.Set("Editor-Plugin-Version", "copilot-chat/0.22.0")
+	return c.inner.Do(req)
+}
 
 // CopilotProvider implements LLMProvider for GitHub Copilot.
 // It uses the CopilotTokenManager to handle session token refresh automatically.
@@ -22,7 +35,7 @@ func NewCopilotProvider(githubToken string, model string) (*CopilotProvider, err
 		return nil, fmt.Errorf("GitHub token is required for Copilot")
 	}
 	if model == "" {
-		model = "claude-sonnet-4-5"
+		model = "claude-haiku-4-5"
 	}
 
 	tokenManager := NewCopilotTokenManager(githubToken)
@@ -34,7 +47,8 @@ func NewCopilotProvider(githubToken string, model string) (*CopilotProvider, err
 	}
 
 	config := openai.DefaultConfig(sessionToken)
-	config.BaseURL = copilotAPIBaseURL + "/chat/completions"
+	config.BaseURL = copilotAPIBaseURL
+	config.HTTPClient = &copilotHTTPClient{inner: &http.Client{Timeout: tokenManager.httpClient.Timeout}}
 	client := openai.NewClientWithConfig(config)
 
 	return &CopilotProvider{
@@ -102,7 +116,8 @@ func (p *CopilotProvider) refreshClient() error {
 	}
 
 	config := openai.DefaultConfig(sessionToken)
-	config.BaseURL = copilotAPIBaseURL + "/chat/completions"
+	config.BaseURL = copilotAPIBaseURL
+	config.HTTPClient = &copilotHTTPClient{inner: &http.Client{}}
 	p.client = openai.NewClientWithConfig(config)
 	return nil
 }

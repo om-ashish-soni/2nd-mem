@@ -26,11 +26,9 @@ Core Commands:
   validate      Check link integrity
 
 Auth Commands:
-  auth openai   Configure OpenAI API key
-  auth groq     Configure Groq API key
-  auth anthropic Configure Anthropic API key
-  auth switch   Switch active LLM provider
-  auth status   Show current auth status
+  auth copilot --device   Authenticate with GitHub Copilot (recommended)
+  auth copilot --list-models  List available Copilot models
+  auth status             Show current auth status
 
 Examples:
   secondmem init                              # Initialize knowledge base

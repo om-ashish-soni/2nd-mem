@@ -91,54 +91,63 @@ echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
 
 ## 🔑 Authentication Problems
 
-### "API key invalid" or "Authentication failed"
+### "Copilot token exchange failed" or "403 Forbidden"
 
-**Symptoms:** Ingest or query commands fail with auth errors
+**Symptoms:** Ingest or query commands fail with Copilot session token errors
 
 **Solutions:**
 
-1. **Check current status**
+1. **Re-authenticate with device flow**
+   ```bash
+   secondmem auth copilot --device
+   ```
+   This refreshes your OAuth token (device tokens expire periodically)
+
+2. **Check your GitHub Copilot subscription**
+   - Ensure you have an active Copilot subscription
+   - Visit [github.com/settings/copilot](https://github.com/settings/copilot)
+
+3. **Verify auth status**
    ```bash
    secondmem auth status
    ```
 
-2. **Reconfigure provider**
-   ```bash
-   # For OpenAI
-   secondmem auth openai
+### "Model not supported" Error
 
-   # For Anthropic
-   secondmem auth anthropic
-   ```
+**Symptoms:** `The requested model is not supported`
 
-3. **Switch providers**
-   ```bash
-   secondmem auth switch
-   ```
+**Solution:** Your Copilot subscription may not have access to all models. List available models:
+```bash
+secondmem auth copilot --list-models
+```
+Then set a supported model:
+```bash
+secondmem auth copilot --device --model claude-haiku-4.5
+```
 
-4. **Verify API keys**
-   - OpenAI: Check [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
-   - Anthropic: Check [console.anthropic.com](https://console.anthropic.com/)
-   - Groq: Check [console.groq.com](https://console.groq.com/)
-
-### GitHub Copilot Issues
-
-**Symptoms:** OAuth flow fails or token invalid
+### Slow or No Response
 
 **Solutions:**
 
-1. **Retry authentication**
+1. **Check authentication**
    ```bash
-   secondmem auth github
+   secondmem auth status
    ```
 
-2. **Check GitHub permissions**
-   - Ensure you have a GitHub account
-   - Copilot access may require subscription
+2. **Re-authenticate**
+   ```bash
+   secondmem auth copilot --device
+   ```
 
-3. **Browser issues**
-   - Complete the device flow in your default browser
-   - Check for popup blockers
+3. **Check knowledge base**
+   ```bash
+   secondmem stats  # Should show files > 0
+   ```
+
+4. **Validate structure**
+   ```bash
+   secondmem validate
+   ```
 
 ## 📥 Ingestion Problems
 
@@ -337,9 +346,9 @@ secondmem ingest "Additional perspective on [topic]: [content]"
 
 **Solutions:**
 
-1. **Check LLM provider**
+1. **Try a faster model**
    ```bash
-   secondmem auth switch  # Try Groq for speed
+   secondmem auth copilot --device --model claude-haiku-4.5
    ```
 
 2. **Limit query scope**
@@ -434,7 +443,7 @@ secondmem rebalance  # Will detect and merge duplicates
 # If ~/.secondmem/ is corrupted or deleted
 secondmem init  # Recreates structure
 # You'll need to reconfigure auth
-secondmem auth openai  # Or your preferred provider
+secondmem auth copilot --device  # Re-authenticate with Copilot
 ```
 
 ### Stuck Operations
@@ -457,7 +466,7 @@ cp -r ~/.secondmem ~/.secondmem-emergency-backup
 # Clean slate
 rm -rf ~/.secondmem
 secondmem init
-secondmem auth openai  # Reconfigure
+secondmem auth copilot --device  # Re-authenticate
 
 # Restore content if needed
 cp -r ~/.secondmem-emergency-backup/knowledge/* ~/.secondmem/knowledge/
@@ -508,6 +517,16 @@ secondmem stats
 tail -20 ~/.secondmem/logs/ingest.log
 tail -20 ~/.secondmem/logs/query.log
 ```
+
+### Common Error Messages
+
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `Copilot token exchange failed (HTTP 403)` | Device token expired | Re-run `secondmem auth copilot --device` |
+| `The requested model is not supported` | Model not in your subscription | Run `secondmem auth copilot --list-models` |
+| `failed to parse response: invalid character` | Bug in device code request | Update to latest version (fixed) |
+| `404 page not found` | Wrong API endpoint | Update to latest version (fixed) |
+| `no such file or directory: hierarchy.md` | Missing root hierarchy | Create `~/.secondmem/knowledge/hierarchy.md` |
 
 ---
 

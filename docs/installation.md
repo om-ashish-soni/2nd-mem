@@ -93,20 +93,30 @@ This creates:
 
 ### 2. Configure Authentication
 
-Choose and configure your preferred LLM provider:
+secondmem uses **GitHub Copilot** as the recommended LLM provider. You need an active GitHub Copilot subscription (included with GitHub Pro, Enterprise, or as a standalone add-on).
 
 ```bash
-# OpenAI (recommended for most users)
-secondmem auth openai
+# Authenticate with GitHub Copilot (recommended — only supported method)
+secondmem auth copilot --device
+```
 
-# Anthropic Claude (for complex reasoning)
-secondmem auth anthropic
+**What happens:**
+1. You'll see a disclaimer about using GitHub's internal Copilot API
+2. Type `y` to continue
+3. A device code and URL will be displayed:
+   ```
+   Open this URL in your browser: https://github.com/login/device
+   Enter code: XXXX-XXXX
+   ```
+4. Open the URL in your browser, enter the code, and authorize
+5. The CLI will poll and save the token automatically
 
-# Groq (fast and cost-effective)
-secondmem auth groq
-
-# GitHub Copilot (free tier access)
-secondmem auth github
+**Expected output:**
+```
+✓ Authenticated
+✓ Copilot subscription verified: <your-plan>
+✓ Saved to ~/.secondmem/config.toml
+Provider: copilot (device-flow mode) | model: claude-haiku-4.5
 ```
 
 ### 3. Verify Configuration
@@ -115,7 +125,11 @@ secondmem auth github
 secondmem auth status
 ```
 
-You should see your active provider and masked credentials.
+You should see:
+```
+Active provider: copilot
+GitHub Copilot: ghu_****masked**** (mode: device, model: claude-haiku-4.5)
+```
 
 ## 🐧 Platform-Specific Instructions
 
