@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -69,7 +70,11 @@ Return line ranges for each theme. Return JSON:
 		return fmt.Errorf("failed to create subdirectory: %w", err)
 	}
 
-	lines := strings.Split(string(content), "\n")
+	scanner := bufio.NewScanner(strings.NewReader(string(content)))
+	var lines []string
+	for scanner.Scan() {
+		lines = append(lines, scanner.Text())
+	}
 
 	for _, theme := range splitResult.Themes {
 		start := max(0, theme.StartLine-1)
@@ -144,7 +149,11 @@ Return line ranges for each theme. Return JSON:
 }
 
 func fallbackThemes(filePath string, content []byte) []themeResult {
-	lines := strings.Split(string(content), "\n")
+	scanner := bufio.NewScanner(strings.NewReader(string(content)))
+	var lines []string
+	for scanner.Scan() {
+		lines = append(lines, scanner.Text())
+	}
 	chunkSize := len(lines) / 2
 	return []themeResult{
 		{Name: "part-one", Description: "First part", StartLine: 1, EndLine: chunkSize},

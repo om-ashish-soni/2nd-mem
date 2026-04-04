@@ -5,18 +5,14 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"secondmem/config"
 )
 
 // Tree generates an ASCII tree representation of the knowledge base
 func Tree(maxDepth int) (string, error) {
-	cfg, err := config.LoadConfig(config.GetConfigPath())
+	knowledgePath, err := GetKnowledgePath()
 	if err != nil {
-		return "", fmt.Errorf("failed to load config: %w", err)
+		return "", fmt.Errorf("failed to get knowledge path: %w", err)
 	}
-
-	knowledgePath := strings.Replace(cfg.Knowledge.Path, "~", os.Getenv("HOME"), 1)
 
 	var result strings.Builder
 	result.WriteString("secondmem Knowledge Base\n")

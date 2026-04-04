@@ -39,6 +39,7 @@ secondmem ingest "Book: 'The Lean Startup' - Core concepts: Build-Measure-Learn 
 
 ### Batch Ingestion
 
+**Linux/macOS:**
 ```bash
 # Ingest multiple files
 for file in *.txt; do
@@ -53,6 +54,21 @@ for file in research/*.txt; do
     echo "✗ Failed to ingest $file"
   fi
 done
+```
+
+**Windows (PowerShell):**
+```powershell
+# Ingest multiple files
+Get-ChildItem *.txt | ForEach-Object { secondmem ingest $_.Name }
+
+# With error handling
+Get-ChildItem research\*.txt | ForEach-Object {
+  if (secondmem ingest $_.Name) {
+    Write-Host "✓ Ingested $($_.Name)"
+  } else {
+    Write-Host "✗ Failed to ingest $($_.Name)"
+  }
+}
 ```
 
 ## 🔍 Advanced Querying
@@ -117,6 +133,8 @@ secondmem ask "Organize my startup advice by stage: idea → launch → growth"
 ### Understanding the Structure
 
 Your knowledge base follows this hierarchy:
+
+**Linux/macOS:**
 ```
 ~/.secondmem/knowledge/
 ├── hierarchy.md              # Root table of contents
@@ -132,6 +150,8 @@ Your knowledge base follows this hierarchy:
     ├── hierarchy.md
     └── deep-work.md
 ```
+
+**Windows:** Paths resolve to `C:\Users\<username>\.secondmem\knowledge\` with `\` separators.
 
 ### Topic Organization
 
@@ -190,6 +210,8 @@ secondmem tree --depth 3
 ### Backup & Sync
 
 Since your knowledge base is just files, you can:
+
+**Linux/macOS:**
 ```bash
 # Git version control
 cd ~/.secondmem
@@ -202,6 +224,21 @@ rsync -av ~/.secondmem/ /path/to/backup/
 
 # Export for sharing
 zip -r knowledge-base.zip ~/.secondmem/knowledge/
+```
+
+**Windows (PowerShell):**
+```powershell
+# Git version control
+cd "$env:USERPROFILE\.secondmem"
+git init
+git add .
+git commit -m "Knowledge base snapshot"
+
+# Sync to cloud storage
+robocopy "$env:USERPROFILE\.secondmem" "D:\backup\.secondmem" /MIR
+
+# Export for sharing
+Compress-Archive -Path "$env:USERPROFILE\.secondmem\knowledge" -DestinationPath knowledge-base.zip
 ```
 
 ## 🎯 Best Practices
@@ -348,25 +385,44 @@ secondmem ingest "Action: Research React Native vs Flutter for mobile developmen
 ```bash
 # Regular statistics check
 secondmem stats
+```
 
-# Monitor topic distribution
-secondmem tree | grep -c "\.md$"  # Count files
+**Linux/macOS:**
+```bash
+# Count files
+secondmem tree | grep -c "\.md$"
 
 # Check recent activity
 tail ~/.secondmem/logs/ingest.log
 ```
 
+**Windows (PowerShell):**
+```powershell
+# Count files
+(secondmem tree | Select-String "\.md$").Count
+
+# Check recent activity
+Get-Content -Tail 20 "$env:USERPROFILE\.secondmem\logs\ingest.log"
+```
+
 ### Quality Assessment
 
+**Linux/macOS:**
 ```bash
 # Validate structure
 secondmem validate
 
 # Check for orphaned files
 find ~/.secondmem/knowledge/ -name "*.md" -exec grep -l "hierarchy\.md" {} \; | wc -l
+```
 
-# Review cross-reference health
-secondmem ask "Which files have the most cross-references?"
+**Windows (PowerShell):**
+```powershell
+# Validate structure
+secondmem validate
+
+# Check for orphaned files
+(Get-ChildItem -Recurse "$env:USERPROFILE\.secondmem\knowledge" -Filter "*.md" | Select-String "hierarchy\.md" | Select-Object -ExpandProperty Path -Unique).Count
 ```
 
 ## 🚨 Troubleshooting Advanced Issues

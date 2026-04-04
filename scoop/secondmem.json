@@ -1,0 +1,21 @@
+{
+    "version": "0.1.0",
+    "description": "Markdown-native agent memory CLI",
+    "homepage": "https://github.com/om-ashish-soni/2nd-mem",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/om-ashish-soni/2nd-mem/releases/download/v$version/secondmem.exe",
+            "hash": ""
+        }
+    },
+    "bin": "secondmem.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/om-ashish-soni/2nd-mem/releases/download/v$version/secondmem.exe"
+            }
+        }
+    }
+}
