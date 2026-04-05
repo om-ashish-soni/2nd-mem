@@ -38,6 +38,8 @@ type IngestOptions struct {
 	GitCommit    bool
 	SkipDedup    bool
 	SkipConflict bool
+	PDFStrategy  string // "auto" | "flat" | "structured" — controls PDF routing
+	SkipConfirm  bool   // skip cost-estimate confirmation prompt (--yes flag)
 }
 
 // IngestWithOptions processes new content with configurable options

@@ -68,12 +68,20 @@ Examples:
 				content = string(data)
 				sourceType = "file"
 			case ".pdf":
-				content, err = parsers.ParsePDF(input)
-				if err != nil {
-					fmt.Printf("Error parsing PDF: %v\n", err)
+				pdfStrategy, _ := cmd.Flags().GetString("pdf-strategy")
+				skipConfirm, _ := cmd.Flags().GetBool("yes")
+				pdfOpts := agent.IngestOptions{
+					Force:       force,
+					GitCommit:   gitCommit,
+					PDFStrategy: pdfStrategy,
+					SkipConfirm: skipConfirm,
+				}
+				if err := agent.IngestPDF(input, pdfStrategy, pdfOpts); err != nil {
+					fmt.Printf("PDF ingest failed: %v\n", err)
 					os.Exit(1)
 				}
-				sourceType = "pdf"
+				fmt.Println("Ingest completed successfully")
+				return
 			case ".zip":
 				err = parsers.IngestZIP(input, func(text, src string) error {
 					return agent.IngestWithOptions(text, src, agent.IngestOptions{Force: force, GitCommit: gitCommit})
@@ -259,4 +267,6 @@ func init() {
 	ingestCmd.Flags().String("watch", "", "Watch folder for new files and ingest them")
 	ingestCmd.Flags().Bool("force", false, "Force ingest, skip dedup and conflict checks")
 	ingestCmd.Flags().Bool("git-commit", false, "Auto-commit changes to git after ingest")
+	ingestCmd.Flags().String("pdf-strategy", "auto", "PDF routing: auto | flat | structured")
+	ingestCmd.Flags().Bool("yes", false, "Skip PDF cost-estimate confirmation prompt")
 }

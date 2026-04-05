@@ -47,7 +47,7 @@ func Merge(file1, file2 string) error {
 File 2:
 %s
 
-Determine if these files have >70% semantic overlap and should be merged.
+Determine if these files have >70%% semantic overlap and should be merged.
 If yes, produce a merged version that deduplicates content and combines intelligently.
 Return JSON:
 {

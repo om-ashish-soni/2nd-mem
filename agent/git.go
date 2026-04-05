@@ -72,7 +72,7 @@ func GitLog(knowledgePath string, count int) ([]string, error) {
 		return nil, fmt.Errorf("not a git repository")
 	}
 
-	cmd := exec.Command("git", "log", fmt.Sprintf("--oneline", "-%d", count))
+	cmd := exec.Command("git", "log", fmt.Sprintf("--oneline"), fmt.Sprintf("-%d", count))
 	cmd.Dir = knowledgePath
 	output, err := cmd.CombinedOutput()
 	if err != nil {
