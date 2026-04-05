@@ -53,6 +53,14 @@ var configSetCmd = &cobra.Command{
 			}
 		case "provider":
 			cfg.Model.Provider = value
+		case "pdf.tiny_max_pages":
+			fmt.Sscanf(value, "%d", &cfg.PDF.TinyMaxPages)
+		case "pdf.medium_max_pages":
+			fmt.Sscanf(value, "%d", &cfg.PDF.MediumMaxPages)
+		case "pdf.pages_per_chunk":
+			fmt.Sscanf(value, "%d", &cfg.PDF.PagesPerChunk)
+		case "pdf.section_word_limit":
+			fmt.Sscanf(value, "%d", &cfg.PDF.SectionWordLimit)
 		default:
 			fmt.Printf("Unknown key: %s\n", key)
 			os.Exit(1)
@@ -101,6 +109,14 @@ var configGetCmd = &cobra.Command{
 			fmt.Printf("Model: %s\n", model)
 		case "provider":
 			fmt.Printf("Provider: %s\n", cfg.Model.Provider)
+		case "pdf.tiny_max_pages":
+			fmt.Printf("pdf.tiny_max_pages: %d\n", cfg.PDF.TinyMaxPages)
+		case "pdf.medium_max_pages":
+			fmt.Printf("pdf.medium_max_pages: %d\n", cfg.PDF.MediumMaxPages)
+		case "pdf.pages_per_chunk":
+			fmt.Printf("pdf.pages_per_chunk: %d\n", cfg.PDF.PagesPerChunk)
+		case "pdf.section_word_limit":
+			fmt.Printf("pdf.section_word_limit: %d\n", cfg.PDF.SectionWordLimit)
 		default:
 			fmt.Printf("Unknown key: %s\n", key)
 			os.Exit(1)

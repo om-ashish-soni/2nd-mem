@@ -96,7 +96,7 @@ func Ask(query string, cite bool) (string, []string, error) {
 	for _, fc := range filesToRead {
 		allContent.WriteString(fmt.Sprintf("\n--- %s ---\n%s", fc.path, fc.content))
 		if cite {
-			sources = append(sources, fc.path)
+			sources = append(sources, formatSourceCitation(fc.path, fc.content))
 		}
 	}
 
@@ -313,6 +313,21 @@ Rank each file by relevance to the query (0-100). Return JSON:
 	}
 
 	return rankedFiles, nil
+}
+
+// formatSourceCitation returns the source path enriched with page range when the
+// file content contains a **Pages:** frontmatter line (PDF-sourced sections).
+func formatSourceCitation(filePath, content string) string {
+	for _, line := range strings.SplitN(content, "\n", 20) {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "**Pages:**") {
+			pageRange := strings.TrimSpace(strings.TrimPrefix(line, "**Pages:**"))
+			if pageRange != "" {
+				return fmt.Sprintf("%s  (pages %s)", filePath, pageRange)
+			}
+		}
+	}
+	return filePath
 }
 
 func synthesizeAnswer(query, content string, llm providers.LLMProvider, skillContext string) (string, error) {

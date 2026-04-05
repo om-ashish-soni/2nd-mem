@@ -18,6 +18,21 @@ type Config struct {
 	Knowledge KnowledgeConfig `toml:"knowledge"`
 	Git       GitConfig       `toml:"git"`
 	Graph     GraphConfig     `toml:"graph"`
+	PDF       PDFConfig       `toml:"pdf"`
+}
+
+// PDFConfig controls the PDF ingestion pipeline routing and chunking behaviour.
+type PDFConfig struct {
+	// TinyMaxPages: PDFs with <= this many pages use the flat pipeline (existing behaviour).
+	TinyMaxPages int `toml:"tiny_max_pages"`
+	// MediumMaxPages: PDFs with <= this many pages use structure-aware ingestion without a
+	// top-level document record. PDFs above this threshold get a document record first.
+	MediumMaxPages int `toml:"medium_max_pages"`
+	// PagesPerChunk: fallback chunk size when no headings are detected (Strategy C).
+	PagesPerChunk int `toml:"pages_per_chunk"`
+	// SectionWordLimit: sections larger than this word count are still passed through the
+	// existing word-count chunker (agent.ingestChunked) rather than a single LLM call.
+	SectionWordLimit int `toml:"section_word_limit"`
 }
 
 type ModelConfig struct {
@@ -96,6 +111,20 @@ func LoadConfig(configPath string) (*Config, error) {
 	}
 	if cfg.Model.Provider == "" {
 		cfg.Model.Provider = "openai"
+	}
+
+	// PDF defaults
+	if cfg.PDF.TinyMaxPages == 0 {
+		cfg.PDF.TinyMaxPages = 30
+	}
+	if cfg.PDF.MediumMaxPages == 0 {
+		cfg.PDF.MediumMaxPages = 150
+	}
+	if cfg.PDF.PagesPerChunk == 0 {
+		cfg.PDF.PagesPerChunk = 20
+	}
+	if cfg.PDF.SectionWordLimit == 0 {
+		cfg.PDF.SectionWordLimit = 5000
 	}
 	if !cfg.Graph.Enabled {
 		cfg.Graph.Enabled = true
