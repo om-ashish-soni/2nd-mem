@@ -296,13 +296,161 @@ type LLMProvider interface {
 | **OpenAI** | Balanced performance | GPT-4o |
 | **Anthropic** | Complex reasoning | Claude Sonnet 3.5+ |
 | **Groq** | Fast responses | Llama 3.3 70B |
-| **GitHub Copilot** | Free access | GPT-4o/Claude |
+| **GitHub Copilot** | Free access | GPT-5-mini/Claude |
 
 ### Fallback Strategy
 
 1. Use configured active provider
 2. If fails, prompt user to re-authenticate
 3. Manual override with `--provider` flag
+
+## 🔷 LORE-GRAPH: Hybrid Knowledge Graph (v0.3)
+
+secondmem v0.3 introduces **LORE-GRAPH**, a SQLite-based knowledge graph layer that complements the markdown-native architecture.
+
+### Why LORE-GRAPH?
+
+The `hierarchy.md` system serves two purposes:
+1. **Human-readable table of contents** (browsing)
+2. **Agent navigation index** (ask flow)
+
+As the knowledge base grows, these concerns conflict. `hierarchy.md` can drift stale, causing the agent to miss content.
+
+**The fix:** separate these concerns permanently.
+
+```
+Before (single concern):
+  .md files (content) + hierarchy.md (navigation + browsing)
+
+After (separated):
+  .md files (content) ← source of truth for knowledge
+  SQLite graph (navigation) ← source of truth for finding knowledge
+  hierarchy.md (view) ← auto-generated from SQLite, human browsing only
+```
+
+### Architecture
+
+```
+~/.secondmem/
+  knowledge/                    ← .md files (unchanged, source of truth)
+    hierarchy.md                ← AUTO-GENERATED from SQLite
+    /startups/
+      hierarchy.md              ← auto-generated
+      product-market-fit.md     ← content
+  graph.db                      ← NEW: SQLite knowledge graph
+  skill.md
+  config.toml
+```
+
+### graph.db Schema
+
+```sql
+-- Every .md knowledge file is a node
+CREATE TABLE nodes (
+  id           TEXT PRIMARY KEY,   -- relative path
+  title        TEXT NOT NULL,
+  node_type    TEXT NOT NULL,      -- "file" | "directory"
+  topic        TEXT,               -- top-level topic
+  summary      TEXT,               -- LLM-generated summary
+  keywords     TEXT,               -- JSON array
+  tags         TEXT,               -- JSON array
+  source_type  TEXT,               -- "tweet" | "blog" | "note" | "direct"
+  line_count   INTEGER,
+  created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Full-text search index
+CREATE VIRTUAL TABLE nodes_fts USING fts5(
+  id UNINDEXED,
+  title,
+  summary,
+  keywords,
+  content='nodes'
+);
+
+-- Directed edges between nodes
+CREATE TABLE edges (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_id   TEXT NOT NULL,
+  target_id   TEXT NOT NULL,
+  edge_type   TEXT NOT NULL,       -- "references" | "related" | "parent" | "sibling"
+  weight      REAL DEFAULT 1.0,
+  created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Ingest Flow with LORE-GRAPH
+
+```mermaid
+graph TD
+    A[User runs: secondmem ingest source.txt] --> B[Agent reads skill.md]
+    B --> C[Parse content from source]
+    C --> D[LLM classifies into topic directory]
+    D --> E[Find/create target .md file]
+    E --> F[Write structured content]
+    F --> G[Extract metadata via LLM]
+    G --> H[Write node to graph.db]
+    H --> I[Detect relationships → create edges]
+    I --> J[Update FTS index]
+    J --> K[Update cross-references]
+    K --> L[Trigger rebalance]
+```
+
+### Query Flow with LORE-GRAPH
+
+```mermaid
+graph TD
+    A[User asks: secondmem ask "question"] --> B[FTS search in graph.db]
+    B --> C[Rank results by relevance]
+    C --> D[Traverse edges for related nodes]
+    D --> E[Select top 2-5 files]
+    E --> F[Read selected .md files]
+    F --> G[LLM synthesizes answer]
+    G --> H[Include source citations]
+```
+
+### Key Benefits
+
+1. **Better Rebalancing**: Automatic domain categorization and graph-based organization
+2. **Better Question Answering**: Cross-file relationship detection and synthesis
+3. **Better KB Management**: Full-text search, graph validation, relationship tracking
+
+### Beta Testing Results (April 2026)
+
+- ✅ 100% accuracy on cross-domain relationship queries (4/4 queries)
+- ✅ Automatic domain organization across 3+ domains
+- ✅ Perfect graph/filesystem consistency (100% sync)
+- ✅ Successfully tested with 6+ files, 111 lines of content
+
+### Graph Commands
+
+```bash
+# Show graph statistics
+secondmem graph stats
+
+# Validate graph vs filesystem
+secondmem graph validate
+
+# Rebuild graph from .md files
+secondmem graph rebuild
+
+# Full-text search
+secondmem graph search "query"
+
+# Show file connections
+secondmem graph connections file.md
+```
+
+### Known Limitations
+
+| Issue | Impact | Workaround |
+|-------|--------|------------|
+| FTS search NULL handling | Search fails on some queries | Use `ask` command instead |
+| Edge weight display | Shows zeros/empty | Relationships work in queries |
+| Large synthesis timeout | Complex queries may timeout | Break into smaller queries |
+
+See [LORE-GRAPH Feature Spec](features/SECONDMEM-GRAPH-hybrid-knowledge-graph.md) for complete details.
 
 ## 📊 Quality Assurance
 

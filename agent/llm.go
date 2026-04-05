@@ -8,6 +8,10 @@ import (
 )
 
 func getLLMProvider(cfg *config.Config) (providers.LLMProvider, error) {
+	return GetLLMProvider(cfg)
+}
+
+func GetLLMProvider(cfg *config.Config) (providers.LLMProvider, error) {
 	switch cfg.Model.Provider {
 	case "openai":
 		if cfg.OpenAI.APIKey == "" {
@@ -29,6 +33,9 @@ func getLLMProvider(cfg *config.Config) (providers.LLMProvider, error) {
 			return nil, fmt.Errorf("GitHub Copilot token not set")
 		}
 		return providers.NewCopilotProvider(cfg.Copilot.GitHubToken, cfg.Copilot.Model)
+	case "mock":
+		// Mock provider for testing - no authentication required
+		return providers.NewMockProvider(), nil
 	default:
 		return nil, fmt.Errorf("unsupported provider: %s", cfg.Model.Provider)
 	}

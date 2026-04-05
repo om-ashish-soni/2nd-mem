@@ -17,6 +17,7 @@ type Config struct {
 	Groq      GroqConfig      `toml:"groq"`
 	Knowledge KnowledgeConfig `toml:"knowledge"`
 	Git       GitConfig       `toml:"git"`
+	Graph     GraphConfig     `toml:"graph"`
 }
 
 type ModelConfig struct {
@@ -56,6 +57,11 @@ type GitConfig struct {
 	AutoCommit bool `toml:"auto_commit"`
 }
 
+type GraphConfig struct {
+	Enabled bool   `toml:"enabled"`
+	DBPath  string `toml:"db_path"`
+}
+
 // LoadConfig loads configuration from the specified path
 func LoadConfig(configPath string) (*Config, error) {
 	data, err := os.ReadFile(configPath)
@@ -90,6 +96,13 @@ func LoadConfig(configPath string) (*Config, error) {
 	}
 	if cfg.Model.Provider == "" {
 		cfg.Model.Provider = "openai"
+	}
+	if !cfg.Graph.Enabled {
+		cfg.Graph.Enabled = true
+	}
+	if cfg.Graph.DBPath == "" {
+		home, _ := os.UserHomeDir()
+		cfg.Graph.DBPath = filepath.Join(home, ".secondmem", "graph.db")
 	}
 
 	return &cfg, nil
