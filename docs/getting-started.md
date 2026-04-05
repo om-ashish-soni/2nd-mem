@@ -293,6 +293,62 @@ You've successfully:
 - ✅ Queried your knowledge base
 - ✅ Seen automatic organization and cross-referencing
 
+## 🔷 Step 8: Explore LORE-GRAPH (v0.3)
+
+secondmem v0.3 includes a SQLite-based knowledge graph for enhanced navigation and search.
+
+### Check Graph Status
+
+```bash
+secondmem graph stats
+```
+
+**Expected output:**
+```
+Knowledge Graph Stats
+  Nodes (files):       3
+  Directory nodes:      2
+  Edges (relations):   3
+  FTS index entries:   4
+  graph.db size:       76.0 KB
+```
+
+### Validate Graph Consistency
+
+```bash
+secondmem graph validate
+```
+
+**Expected output:**
+```
+Graph Validation Results
+  Files on disk:  3
+  Nodes in graph: 3
+
+All files on disk are indexed in the graph.
+All graph nodes have corresponding files on disk.
+
+Graph is in sync with filesystem.
+```
+
+### Rebuild Graph (if needed)
+
+If graph.db is missing or out of sync:
+
+```bash
+secondmem graph rebuild
+```
+
+This re-extracts metadata from all .md files and rebuilds the graph.
+
+### Test Graph Search
+
+```bash
+secondmem graph search "product-market fit"
+```
+
+Note: If you encounter NULL handling errors, use `secondmem ask` instead.
+
 ## 🧹 Clean Up (Optional)
 
 If you want to start fresh:
@@ -309,6 +365,8 @@ secondmem init
 
 Now that you have the basics:
 - Read the [Usage Guide](usage-guide.md) for advanced features
+- Explore [LORE-GRAPH Feature Spec](features/SECONDMEM-GRAPH-hybrid-knowledge-graph.md) for graph capabilities
+- Check [Architecture Overview](architecture.md) to understand how the system works
 - Explore [examples](../examples/) for more use cases
 - Check [Troubleshooting](troubleshooting.md) if you run into issues
 

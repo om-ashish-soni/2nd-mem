@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"secondmem/graph"
+
 	"github.com/spf13/cobra"
 )
 
@@ -124,6 +126,16 @@ Last rebalanced: Never
 		}
 
 		fmt.Printf("Initialized secondmem at %s\n", path)
+
+		// Create graph.db
+		graphPath := filepath.Join(path, "graph.db")
+		g, err := graph.Open(graphPath)
+		if err != nil {
+			fmt.Printf("Warning: failed to create graph.db: %v\n", err)
+		} else {
+			defer g.Close()
+			fmt.Printf("Created knowledge graph at %s\n", graphPath)
+		}
 	},
 }
 

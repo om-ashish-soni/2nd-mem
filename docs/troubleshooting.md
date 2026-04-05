@@ -527,6 +527,85 @@ tail -20 ~/.secondmem/logs/query.log
 | `failed to parse response: invalid character` | Bug in device code request | Update to latest version (fixed) |
 | `404 page not found` | Wrong API endpoint | Update to latest version (fixed) |
 | `no such file or directory: hierarchy.md` | Missing root hierarchy | Create `~/.secondmem/knowledge/hierarchy.md` |
+| `sql: Scan error on column index 2, name "summary"` | FTS search NULL handling bug | Use `secondmem ask` instead of `graph search` |
+| `context deadline exceeded` | Large synthesis query timeout | Break query into smaller parts |
+
+## 🔷 LORE-GRAPH Issues (v0.3)
+
+### FTS Search Fails with NULL Error
+
+**Symptoms:** `secondmem graph search "query"` returns error:
+```
+sql: Scan error on column index 2, name "summary": converting NULL to string is unsupported
+```
+
+**Cause:** Some nodes have NULL summary values in the graph database, which the FTS query cannot handle.
+
+**Workaround:**
+```bash
+# Instead of graph search, use ask command
+secondmem ask "your search query"
+
+# Or rebuild graph to regenerate summaries
+secondmem graph rebuild
+```
+
+**Status:** Known issue, fix planned for v0.3.1
+
+### Large Synthesis Queries Timeout
+
+**Symptoms:** Complex multi-file synthesis queries fail with:
+```
+context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+```
+
+**Cause:** Queries requiring synthesis across 5+ files may exceed the default API timeout.
+
+**Workarounds:**
+1. Break complex queries into smaller parts
+2. Ask about specific topics first, then synthesize manually
+3. Use `--log-level debug` to see which files are being read
+
+**Example:**
+```bash
+# Instead of this (may timeout):
+secondmem ask "Create a comprehensive framework integrating all startup concepts"
+
+# Do this (works reliably):
+secondmem ask "What do I know about Product-Market Fit?"
+secondmem ask "How does Lean Startup relate to PMF?"
+```
+
+**Status:** Known issue, timeout increase planned for v0.3.1
+
+### Edge Connections Show Zero Weights
+
+**Symptoms:** `secondmem graph connections file.md` shows edges with weight 0.00:
+```
+Outgoing edges:
+  -> file.md (, weight: 0.00)
+```
+
+**Cause:** Edge weight calculation or display issue. Does NOT affect query synthesis - relationships work correctly in `ask` commands.
+
+**Impact:** Visual/debugging issue only. Query functionality unaffected.
+
+**Status:** Known issue, cosmetic only
+
+### Graph Out of Sync with Filesystem
+
+**Symptoms:** `secondmem graph validate` reports discrepancies
+
+**Solution:**
+```bash
+# Rebuild graph from .md files
+secondmem graph rebuild
+
+# Verify sync
+secondmem graph validate
+```
+
+The graph is always rebuildable from `.md` files, which are the source of truth.
 
 ---
 

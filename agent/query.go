@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"secondmem/config"
+	"secondmem/graph"
 	"secondmem/providers"
 )
 
@@ -18,6 +19,7 @@ type fileWithContent struct {
 }
 
 // Ask queries the knowledge base and returns an answer
+// Uses SQLite FTS when graph.db is available, falls back to hierarchy traversal
 func Ask(query string, cite bool) (string, []string, error) {
 	cfg, err := config.LoadConfig(config.GetConfigPath())
 	if err != nil {
@@ -36,64 +38,57 @@ func Ask(query string, cite bool) (string, []string, error) {
 		return "", nil, fmt.Errorf("failed to get knowledge path: %w", err)
 	}
 
-	rootHierarchyPath := filepath.Join(knowledgePath, "hierarchy.md")
-	rootHierarchy, err := os.ReadFile(rootHierarchyPath)
-	if err != nil {
-		return "", nil, fmt.Errorf("failed to read root hierarchy.md: %w", err)
-	}
-
 	Info("query", "Starting query operation", map[string]string{
 		"query": query,
 		"cite":  fmt.Sprintf("%v", cite),
 	})
 
-	dirResp, err := identifyRelevantDirs(query, string(rootHierarchy), llm, skillContext)
-	if err != nil {
-		return "", nil, fmt.Errorf("dir identification failed: %w", err)
-	}
+	// Try graph-powered search first
+	var filesToRead []fileWithContent
+	var graphUsed bool
 
-	var allDirContent strings.Builder
-	for _, dir := range dirResp.RelevantDirs {
-		dirPath := filepath.Join(knowledgePath, strings.Trim(dir, "/"), "hierarchy.md")
-		if content, err := os.ReadFile(dirPath); err == nil {
-			allDirContent.WriteString(fmt.Sprintf("\n--- %s ---\n%s", dir, string(content)))
+	if graph.Exists(cfg.Graph.DBPath) {
+		g, err := graph.Open(cfg.Graph.DBPath)
+		if err != nil {
+			// Log but don't fail - fall back to hierarchy
+			Info("query", "Graph open error, falling back to hierarchy", map[string]string{
+				"error": err.Error(),
+			})
+		} else {
+			defer g.Close()
+
+			// Verify graph integrity before using
+			if err := g.Verify(); err != nil {
+				Info("query", "Graph corruption detected, falling back to hierarchy", map[string]string{
+					"error": err.Error(),
+				})
+			} else {
+				results, searchErr := g.FindRelevantFiles(query, 5)
+				if searchErr == nil && len(results) > 0 {
+					graphUsed = true
+					for _, r := range results {
+						filePath := filepath.Join(knowledgePath, r.FilePath)
+						if content, err := os.ReadFile(filePath); err == nil {
+							filesToRead = append(filesToRead, fileWithContent{path: r.FilePath, content: string(content)})
+						}
+					}
+				}
+			}
 		}
 	}
 
-	fileResp, err := identifyRelevantFiles(query, allDirContent.String(), llm, skillContext)
-	if err != nil {
-		return "", nil, fmt.Errorf("file identification failed: %w", err)
-	}
-
-	var filesToRead []fileWithContent
-
-	for _, file := range fileResp.RelevantFiles {
-		filePath := filepath.Join(knowledgePath, file)
-		if content, err := os.ReadFile(filePath); err == nil {
-			filesToRead = append(filesToRead, fileWithContent{path: file, content: string(content)})
+	// Fall back to hierarchy traversal if graph search found nothing
+	if !graphUsed {
+		filesToRead, err = askViaHierarchy(query, knowledgePath, llm, skillContext)
+		if err != nil {
+			return "", nil, err
 		}
 	}
 
 	if len(filesToRead) == 0 {
-		suggestion := suggestNearestTopics(query, string(rootHierarchy), llm, skillContext)
 		answer := fmt.Sprintf("I don't have knowledge on '%s' yet.", query)
-		if suggestion != "" {
-			answer += fmt.Sprintf("\n\nHowever, I have related content on: %s", suggestion)
-		}
 		answer += "\n\nTo add this knowledge, run:\n  secondmem ingest \"your content here\""
 		return answer, nil, nil
-	}
-
-	if len(filesToRead) > 5 {
-		rankedFiles, err := rankFilesByRelevance(query, filesToRead, llm, skillContext)
-		if err != nil {
-			Info("query", "Relevance ranking failed, using all files")
-		} else {
-			filesToRead = rankedFiles
-			if len(filesToRead) > 5 {
-				filesToRead = filesToRead[:5]
-			}
-		}
 	}
 
 	var allContent strings.Builder
@@ -118,6 +113,55 @@ func Ask(query string, cite bool) (string, []string, error) {
 	})
 
 	return answer, sources, nil
+}
+
+// askViaHierarchy uses the original hierarchy.md traversal as a fallback
+func askViaHierarchy(query, knowledgePath string, llm providers.LLMProvider, skillContext string) ([]fileWithContent, error) {
+	rootHierarchyPath := filepath.Join(knowledgePath, "hierarchy.md")
+	rootHierarchy, err := os.ReadFile(rootHierarchyPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read root hierarchy.md: %w", err)
+	}
+
+	dirResp, err := identifyRelevantDirs(query, string(rootHierarchy), llm, skillContext)
+	if err != nil {
+		return nil, fmt.Errorf("dir identification failed: %w", err)
+	}
+
+	var allDirContent strings.Builder
+	for _, dir := range dirResp.RelevantDirs {
+		dirPath := filepath.Join(knowledgePath, strings.Trim(dir, "/"), "hierarchy.md")
+		if content, err := os.ReadFile(dirPath); err == nil {
+			allDirContent.WriteString(fmt.Sprintf("\n--- %s ---\n%s", dir, string(content)))
+		}
+	}
+
+	fileResp, err := identifyRelevantFiles(query, allDirContent.String(), llm, skillContext)
+	if err != nil {
+		return nil, fmt.Errorf("file identification failed: %w", err)
+	}
+
+	var filesToRead []fileWithContent
+	for _, file := range fileResp.RelevantFiles {
+		filePath := filepath.Join(knowledgePath, file)
+		if content, err := os.ReadFile(filePath); err == nil {
+			filesToRead = append(filesToRead, fileWithContent{path: file, content: string(content)})
+		}
+	}
+
+	if len(filesToRead) > 5 {
+		rankedFiles, err := rankFilesByRelevance(query, filesToRead, llm, skillContext)
+		if err != nil {
+			Info("query", "Relevance ranking failed, using all files")
+		} else {
+			filesToRead = rankedFiles
+			if len(filesToRead) > 5 {
+				filesToRead = filesToRead[:5]
+			}
+		}
+	}
+
+	return filesToRead, nil
 }
 
 func identifyRelevantDirs(query, rootHierarchy string, llm providers.LLMProvider, skillContext string) (*struct {
@@ -269,34 +313,6 @@ Rank each file by relevance to the query (0-100). Return JSON:
 	}
 
 	return rankedFiles, nil
-}
-
-func suggestNearestTopics(query, rootHierarchy string, llm providers.LLMProvider, skillContext string) string {
-	userPrompt := fmt.Sprintf(`Query: %s
-
-Available topics:
-%s
-
-What topics might be somewhat related? List up to 3. Return JSON:
-{
-  "suggested_topics": ["topic1", "topic2"]
-}`, query, rootHierarchy)
-
-	response, err := llm.Complete(skillContext, userPrompt)
-	if err != nil {
-		return ""
-	}
-
-	type suggestionResponse struct {
-		SuggestedTopics []string `json:"suggested_topics"`
-	}
-
-	result, err := ParseJSON[suggestionResponse](response)
-	if err != nil {
-		return ""
-	}
-
-	return strings.Join(result.SuggestedTopics, ", ")
 }
 
 func synthesizeAnswer(query, content string, llm providers.LLMProvider, skillContext string) (string, error) {

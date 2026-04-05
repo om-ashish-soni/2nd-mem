@@ -16,6 +16,16 @@ Complete technical reference for all secondmem commands, options, and configurat
 | `secondmem stats` | Show statistics | - |
 | `secondmem validate` | Check integrity | - |
 
+### LORE-GRAPH Commands (v0.3)
+
+| Command | Description |
+|---------|-------------|
+| `secondmem graph stats` | Show knowledge graph statistics |
+| `secondmem graph validate` | Validate graph vs filesystem |
+| `secondmem graph rebuild` | Rebuild graph.db from .md files |
+| `secondmem graph search` | Full-text search across knowledge graph |
+| `secondmem graph connections` | Show all connections for a file |
+
 ### Authentication Commands
 
 | Command | Description |
@@ -471,6 +481,125 @@ Output:
 ```
 Active provider: copilot
 GitHub Copilot: ghu_****masked**** (mode: device, model: claude-haiku-4.5)
+```
+
+## 🔷 LORE-GRAPH Commands (v0.3)
+
+The LORE-GRAPH subsystem provides SQLite-based knowledge graph management.
+
+### secondmem graph stats
+
+Show knowledge graph statistics including nodes, edges, and FTS entries.
+
+```bash
+secondmem graph stats
+```
+
+**Output:**
+```
+Knowledge Graph Stats
+  Nodes (files):       6
+  Directory nodes:      4
+  Edges (relations):   6
+  FTS index entries:   9
+  graph.db size:       92.0 KB
+
+Top topics by file count:
+  startups             4 files
+  business             1 files
+  mental-models        1 files
+
+Most connected nodes (highest edge count):
+  startups                                 4 connections
+  business                                 1 connections
+```
+
+### secondmem graph validate
+
+Validate that graph.db matches the filesystem.
+
+```bash
+secondmem graph validate
+```
+
+**Output:**
+```
+Graph Validation Results
+  Files on disk:  6
+  Nodes in graph: 6
+
+All files on disk are indexed in the graph.
+All graph nodes have corresponding files on disk.
+
+Graph is in sync with filesystem.
+```
+
+### secondmem graph rebuild
+
+Rebuild graph.db from all .md content files.
+
+```bash
+secondmem graph rebuild
+```
+
+**Output:**
+```
+Scanning knowledge base...
+Found 6 .md files to index
+
+Re-extracting metadata (this requires LLM calls):
+  [1/6] OK   business/business-model-canvas.md
+  [2/6] OK   mental-models/design-thinking.md
+  [3/6] OK   startups/customer-development.md
+  [4/6] OK   startups/lean-startup-methodology.md
+  [5/6] OK   startups/product-market-fit.md
+  [6/6] OK   startups/value-proposition-design.md
+
+graph.db rebuilt
+  Nodes:       6
+  Edges:       6
+  Directories: 4
+  Files scanned: 6
+```
+
+**Options:**
+- Requires LLM calls for metadata extraction
+- Idempotent: can be run multiple times safely
+- Auto-triggered if graph.db missing or incomplete
+
+### secondmem graph search
+
+Full-text search across the knowledge graph.
+
+```bash
+secondmem graph search "query terms"
+```
+
+**Example:**
+```bash
+secondmem graph search "customer feedback iteration"
+```
+
+**Known Issue:** FTS search may fail with NULL handling errors on some queries. See [Troubleshooting](troubleshooting.md) for workarounds.
+
+### secondmem graph connections
+
+Show all connections (edges) for a specific file.
+
+```bash
+secondmem graph connections startups/product-market-fit.md
+```
+
+**Output:**
+```
+Connections for startups/product-market-fit.md:
+
+Outgoing edges:
+  -> startups/lean-startup-methodology.md (weight: 0.82)
+  -> startups/customer-development.md (weight: 0.71)
+
+Incoming edges:
+  <- startups/value-proposition-design.md (weight: 0.65)
 ```
 
 ## ⚙️ Configuration
