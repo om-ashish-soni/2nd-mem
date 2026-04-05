@@ -54,7 +54,7 @@ secondmem/
 
 Before diving in, familiarize yourself with these core concepts:
 
-- **Knowledge Base**: Your personal markdown-native database stored in `~/.secondmem/knowledge/`
+- **Knowledge Base**: Your personal markdown-native database stored in `~/.secondmem/knowledge/` (on Windows: `C:\Users\<username>\.secondmem\knowledge\`)
 - **Agent Constitution**: The `skill.md` file that defines how the AI agent behaves
 - **Hierarchy Navigation**: How queries work by traversing `hierarchy.md` files
 - **Rebalance**: Automatic maintenance that keeps your knowledge base organized

@@ -1,11 +1,10 @@
 package agent
 
 import (
+	"bufio"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"secondmem/config"
 )
 
 // KBStats represents knowledge base statistics
@@ -20,12 +19,10 @@ type KBStats struct {
 
 // Stats generates statistics for the knowledge base
 func Stats() (*KBStats, error) {
-	cfg, err := config.LoadConfig(config.GetConfigPath())
+	knowledgePath, err := GetKnowledgePath()
 	if err != nil {
 		return nil, err
 	}
-
-	knowledgePath := strings.Replace(cfg.Knowledge.Path, "~", os.Getenv("HOME"), 1)
 
 	stats := &KBStats{
 		TopicBreakdown: make(map[string]int),
@@ -63,13 +60,14 @@ func Stats() (*KBStats, error) {
 	// Read last dates from root hierarchy.md
 	rootHierarchy := filepath.Join(knowledgePath, "hierarchy.md")
 	if content, err := os.ReadFile(rootHierarchy); err == nil {
-		lines := strings.Split(string(content), "\n")
-		for _, line := range lines {
+		scanner := bufio.NewScanner(strings.NewReader(string(content)))
+		for scanner.Scan() {
+			line := scanner.Text()
 			if strings.Contains(line, "Last ingested:") {
-				stats.LastIngested = strings.TrimSpace(strings.Split(line, ":")[1])
+				stats.LastIngested = strings.TrimSpace(strings.SplitN(line, ":", 2)[1])
 			}
 			if strings.Contains(line, "Last rebalanced:") {
-				stats.LastRebalanced = strings.TrimSpace(strings.Split(line, ":")[1])
+				stats.LastRebalanced = strings.TrimSpace(strings.SplitN(line, ":", 2)[1])
 			}
 		}
 	}
@@ -78,9 +76,16 @@ func Stats() (*KBStats, error) {
 }
 
 func countLines(filename string) int {
-	data, err := os.ReadFile(filename)
+	file, err := os.Open(filename)
 	if err != nil {
 		return 0
 	}
-	return strings.Count(string(data), "\n") + 1
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	count := 0
+	for scanner.Scan() {
+		count++
+	}
+	return count
 }

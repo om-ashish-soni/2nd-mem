@@ -784,8 +784,8 @@ Phase 5 — Formats
 | Premium option | **Claude Sonnet** via Anthropic API | Best for complex hierarchy reasoning |
 | Copilot auth | **GitHub OAuth Device Flow** | Same UX as `gh auth login` |
 | Storage | **~/.secondmem/** | User-owned, git-compatible, portable |
-| Platform target | **Linux + macOS first** | `GOOS=linux` + `GOOS=darwin` trivial in Go |
-| Windows | **Phase 2** | After core is stable |
+| Platform target | **Linux, macOS, and Windows** | `GOOS=linux` + `GOOS=darwin` + `GOOS=windows` in Go |
+| Windows | **Supported** | Cross-platform paths, terminal output, auth browser/clipboard, installer |
 
 ### Go Project Structure
 ```

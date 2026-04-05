@@ -6,18 +6,14 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-
-	"secondmem/config"
 )
 
 // Validate checks the integrity of the knowledge base
 func Validate() ([]string, error) {
-	cfg, err := config.LoadConfig(config.GetConfigPath())
+	knowledgePath, err := GetKnowledgePath()
 	if err != nil {
-		return nil, fmt.Errorf("failed to load config: %w", err)
+		return nil, fmt.Errorf("failed to get knowledge path: %w", err)
 	}
-
-	knowledgePath := strings.Replace(cfg.Knowledge.Path, "~", os.Getenv("HOME"), 1)
 
 	var issues []string
 

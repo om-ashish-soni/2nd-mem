@@ -19,7 +19,7 @@ secondmem is a **markdown-native knowledge database** designed for agents, not h
 
 ## 📁 Knowledge Base Structure
 
-Your knowledge lives in `~/.secondmem/knowledge/` as plain markdown files:
+Your knowledge lives in `~/.secondmem/knowledge/` as plain markdown files (on Windows: `C:\Users\<username>\.secondmem\knowledge\`):
 
 ```
 ~/.secondmem/knowledge/
@@ -89,7 +89,7 @@ Transformers use self-attention instead of recurrence...
 ```
 
 #### skill.md (Agent Constitution)
-Located at `~/.secondmem/skill.md`, this file defines:
+Located at `~/.secondmem/skill.md` (on Windows: `C:\Users\<username>\.secondmem\skill.md`), this file defines:
 - How agents classify content
 - File naming rules
 - When to split or merge files
@@ -235,6 +235,7 @@ startups/
 - ✅ **Transparent**: You can see and edit everything
 - ✅ **Offline**: No cloud dependency
 - ✅ **Agent-first**: Optimized for programmatic access
+- ✅ **Cross-platform**: Linux, macOS, and Windows
 
 ### Why Agent-Driven?
 

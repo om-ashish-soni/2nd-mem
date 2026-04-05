@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"bufio"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -79,10 +80,11 @@ func GitLog(knowledgePath string, count int) ([]string, error) {
 		return nil, fmt.Errorf("git log failed: %s", string(output))
 	}
 
-	lines := strings.Split(strings.TrimSpace(string(output)), "\n")
+	scanner := bufio.NewScanner(strings.NewReader(strings.TrimSpace(string(output))))
 	var result []string
-	for _, line := range lines {
-		if strings.TrimSpace(line) != "" {
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line != "" {
 			result = append(result, line)
 		}
 	}

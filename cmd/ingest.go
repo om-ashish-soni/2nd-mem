@@ -6,15 +6,12 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
 	"secondmem/agent"
-	"secondmem/config"
 	"secondmem/parsers"
 
 	"github.com/spf13/cobra"
@@ -112,8 +109,11 @@ Examples:
 		}
 
 		if gitCommit {
-			cfg, _ := config.LoadConfig(config.GetConfigPath())
-			kbPath := strings.Replace(cfg.Knowledge.Path, "~", os.Getenv("HOME"), 1)
+			kbPath, err := agent.GetKnowledgePath()
+			if err != nil {
+				fmt.Printf("Error getting knowledge path: %v\n", err)
+				os.Exit(1)
+			}
 			if agent.IsGitRepo(kbPath) {
 				if err := agent.GitCommit(kbPath, fmt.Sprintf("ingest: Added knowledge about %s", sourceType)); err != nil {
 					fmt.Printf("Git commit failed: %v\n", err)
@@ -158,8 +158,7 @@ func runWatchMode(watchDir string) {
 	processed := make(map[string]time.Time)
 
 	// Handle graceful shutdown
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	sigChan := setupSignalHandler()
 
 	for {
 		select {

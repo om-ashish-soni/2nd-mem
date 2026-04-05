@@ -23,6 +23,8 @@ go build -o secondmem .
 
 This creates `~/.secondmem/` with the agent constitution, config, and knowledge directory.
 
+> **Windows:** Paths resolve to `C:\Users\<username>\.secondmem\`.
+
 ## Step 3: Authenticate with GitHub Copilot
 
 ```bash
@@ -111,4 +113,4 @@ Device tokens expire periodically. When you see a `403` or "token exchange faile
 |-------|-----|
 | `Copilot token exchange failed (HTTP 403)` | Re-run `secondmem auth copilot --device` |
 | `The requested model is not supported` | Run `secondmem auth copilot --list-models` and pick an available model |
-| `no such file or directory: hierarchy.md` | Create `~/.secondmem/knowledge/hierarchy.md` with a `# Knowledge Base Hierarchy` header |
+| `no such file or directory: hierarchy.md` | Create `~/.secondmem/knowledge/hierarchy.md` (on Windows: `C:\Users\<you>\.secondmem\knowledge\hierarchy.md`) with a `# Knowledge Base Hierarchy` header |
